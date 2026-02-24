@@ -1,0 +1,312 @@
+{% extends "attendance/admin_dashboard.html" %}
+{% load static %}
+
+{% block title %}Network Monitoring - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-chart-line"></i> Network Monitoring Dashboard</h1>
+        <div>
+            <a href="{% url 'attendance:network_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Network Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Real-time Network Status -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="small">Active Connections</div>
+                        <div class="h3 mb-0">{{ network_stats.active_connections|default:0 }}</div>
+                    </div>
+                    <div class="ml-3">
+                        <i class="fas fa-network-wired fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="small">Bandwidth Usage</div>
+                        <div class="h3 mb-0">{{ network_stats.bandwidth_usage|default:"0" }}%</div>
+                    </div>
+                    <div class="ml-3">
+                        <i class="fas fa-tachometer-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-warning text-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="small">Latency (ms)</div>
+                        <div class="h3 mb-0">{{ network_stats.avg_latency|default:"0" }}</div>
+                    </div>
+                    <div class="ml-3">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-info text-white h-100">
+                <div class="card-body d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <div class="small">Packet Loss</div>
+                        <div class="h3 mb-0">{{ network_stats.packet_loss|default:"0" }}%</div>
+                    </div>
+                    <div class="ml-3">
+                        <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Traffic Charts -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card modern-card">
+                <div class="card-header bg-custom-primary">
+                    <h5 class="card-title text-white">
+                        <i class="fas fa-chart-area"></i> Network Traffic (Last 24 Hours)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="trafficChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card modern-card">
+                <div class="card-header bg-custom-success">
+                    <h5 class="card-title text-white">
+                        <i class="fas fa-chart-pie"></i> Protocol Distribution
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="protocolChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Connections Table -->
+    <div class="card modern-card mb-4">
+        <div class="card-header bg-custom-warning">
+            <h5 class="card-title text-white">
+                <i class="fas fa-list"></i> Active Network Connections
+                <span class="badge badge-light ml-2">{{ active_connections|length }} connections</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover" id="connectionsTable">
+                    <thead>
+                        <tr>
+                            <th>Source IP</th>
+                            <th>Destination IP</th>
+                            <th>Protocol</th>
+                            <th>Port</th>
+                            <th>Status</th>
+                            <th>Bytes Sent</th>
+                            <th>Bytes Received</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for connection in active_connections %}
+                        <tr>
+                            <td>{{ connection.source_ip }}</td>
+                            <td>{{ connection.destination_ip }}</td>
+                            <td><span class="badge badge-secondary">{{ connection.protocol }}</span></td>
+                            <td>{{ connection.port }}</td>
+                            <td>
+                                {% if connection.status == 'ESTABLISHED' %}
+                                    <span class="badge badge-success">{{ connection.status }}</span>
+                                {% elif connection.status == 'LISTENING' %}
+                                    <span class="badge badge-info">{{ connection.status }}</span>
+                                {% else %}
+                                    <span class="badge badge-warning">{{ connection.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ connection.bytes_sent|filesizeformat }}</td>
+                            <td>{{ connection.bytes_received|filesizeformat }}</td>
+                            <td>{{ connection.duration }}</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-danger" 
+                                        onclick="terminateConnection('{{ connection.id }}')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">
+                                <i class="fas fa-info-circle"></i> No active connections found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Alerts -->
+    <div class="card modern-card">
+        <div class="card-header bg-danger">
+            <h5 class="card-title text-white">
+                <i class="fas fa-bell"></i> Network Alerts
+                <span class="badge badge-light ml-2">{{ network_alerts|length }} alerts</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if network_alerts %}
+                <div class="row">
+                    {% for alert in network_alerts %}
+                    <div class="col-md-6 mb-3">
+                        <div class="alert alert-{{ alert.severity|lower }} alert-dismissible">
+                            <button type="button" class="close" data-dismiss="alert">
+                                <span>&times;</span>
+                            </button>
+                            <div class="d-flex align-items-center">
+                                {% if alert.severity == 'CRITICAL' %}
+                                    <i class="fas fa-exclamation-circle text-danger mr-2"></i>
+                                {% elif alert.severity == 'HIGH' %}
+                                    <i class="fas fa-exclamation-triangle text-warning mr-2"></i>
+                                {% else %}
+                                    <i class="fas fa-info-circle text-info mr-2"></i>
+                                {% endif %}
+                                <div>
+                                    <strong>{{ alert.title }}</strong><br>
+                                    <small>{{ alert.description }}</small><br>
+                                    <small class="text-muted">{{ alert.timestamp|timesince }} ago</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> No network alerts at this time.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Traffic Chart
+const trafficCtx = document.getElementById('trafficChart').getContext('2d');
+const trafficChart = new Chart(trafficCtx, {
+    type: 'line',
+    data: {
+        labels: {{ traffic_labels|safe }},
+        datasets: [{
+            label: 'Inbound (MB)',
+            data: {{ traffic_inbound|safe }},
+            borderColor: 'rgb(75, 192, 192)',
+            backgroundColor: 'rgba(75, 192, 192, 0.2)',
+            tension: 0.4
+        }, {
+            label: 'Outbound (MB)',
+            data: {{ traffic_outbound|safe }},
+            borderColor: 'rgb(255, 99, 132)',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Protocol Chart
+const protocolCtx = document.getElementById('protocolChart').getContext('2d');
+const protocolChart = new Chart(protocolCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ protocol_labels|safe }},
+        datasets: [{
+            data: {{ protocol_data|safe }},
+            backgroundColor: [
+                '#FF6384',
+                '#36A2EB',
+                '#FFCE56',
+                '#4BC0C0',
+                '#9966FF',
+                '#FF9F40'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Auto-refresh data every 30 seconds
+setInterval(function() {
+    location.reload();
+}, 30000);
+
+// Terminate connection function
+function terminateConnection(connectionId) {
+    if (confirm('Are you sure you want to terminate this connection?')) {
+        fetch('/admin/network/terminate_connection/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                connection_id: connectionId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Failed to terminate connection: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error terminating connection');
+        });
+    }
+}
+
+// Add DataTable for better table functionality
+$(document).ready(function() {
+    $('#connectionsTable').DataTable({
+        "pageLength": 25,
+        "order": [[ 7, "desc" ]], // Sort by duration descending
+        "responsive": true
+    });
+});
+</script>
+{% endblock %}

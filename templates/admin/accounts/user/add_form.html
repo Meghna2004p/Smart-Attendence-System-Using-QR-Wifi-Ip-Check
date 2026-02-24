@@ -1,0 +1,406 @@
+{% extends "admin/change_form.html" %}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+<script>
+(function($) {
+    'use strict';
+    
+    function toggleStudentFields() {
+        const roleField = $('#id_role');
+        
+        if (roleField.length) {
+            const selectedRole = roleField.val();
+            console.log('Selected role:', selectedRole); // Debug log
+            
+            // Find student ID related elements using multiple approaches
+            const studentIdElements = $(
+                '.field-student_id, ' +
+                '.form-row:has(#id_student_id), ' +
+                '#id_student_id, ' +
+                'label[for="id_student_id"]'
+            ).closest('.form-row');
+            
+            const autoGenerateElements = $(
+                '.field-auto_generate_student_id, ' +
+                '.form-row:has(#id_auto_generate_student_id), ' +
+                '#id_auto_generate_student_id, ' +
+                'label[for="id_auto_generate_student_id"]'
+            ).closest('.form-row');
+            
+            console.log('Student ID elements found:', studentIdElements.length);
+            console.log('Auto-generate elements found:', autoGenerateElements.length);
+            
+            // Add CSS class to form for role-based styling
+            const form = roleField.closest('form');
+            form.removeClass('role-admin role-teacher role-student');
+            if (selectedRole) {
+                form.addClass('role-' + selectedRole);
+            }
+            
+            if (selectedRole === 'student') {
+                // Show student fields
+                studentIdElements.show().removeClass('hidden-by-role');
+                autoGenerateElements.show().removeClass('hidden-by-role');
+                
+                // Show helpful message
+                $('.student-id-help').remove(); // Remove existing first
+                studentIdElements.first().append(
+                    '<div class="student-id-help" style="color: #0066cc; font-size: 11px; margin-top: 5px; font-weight: bold;">' +
+                    '📝 Either enter a Student ID manually or check "Auto-generate" for automatic creation.' +
+                    '</div>'
+                );
+            } else {
+                // Hide student fields
+                studentIdElements.hide().addClass('hidden-by-role');
+                autoGenerateElements.hide().addClass('hidden-by-role');
+                $('.student-id-help').remove();
+                
+                // Clear fields for non-students
+                $('#id_student_id').val('');
+                $('#id_auto_generate_student_id').prop('checked', false);
+                $('.generated-indicator').remove();
+                
+                // Reset field styles
+                $('#id_student_id').prop('readonly', false).css({
+                    'background-color': '',
+                    'border-color': ''
+                });
+            }
+        }
+    }
+    
+    function updatePermissionHints() {
+        const roleField = $('#id_role');
+        const setStaffField = $('#id_set_staff_permissions');
+        
+        if (roleField.length) {
+            const selectedRole = roleField.val();
+            let helpText = '';
+            let shouldCheck = false;
+            
+            switch(selectedRole) {
+                case 'admin':
+                    helpText = '👑 Will get Staff + Superuser permissions (Full Access)';
+                    shouldCheck = true;
+                    break;
+                case 'teacher':
+                    helpText = '👨‍🏫 Will get Staff permissions only (Limited Admin Access)';
+                    shouldCheck = true;
+                    break;
+                case 'student':
+                    helpText = '👨‍🎓 Will get regular user permissions (No Admin Access)';
+                    shouldCheck = false;
+                    break;
+                default:
+                    helpText = '⚠️ Please select a role first';
+                    shouldCheck = false;
+            }
+            
+            // Update or create help text
+            let helpDiv = $('.permission-help');
+            if (!helpDiv.length) {
+                const permissionField = $('.field-set_staff_permissions, #id_set_staff_permissions').closest('.form-row');
+                if (permissionField.length) {
+                    permissionField.append(
+                        '<div class="permission-help" style="margin-top: 5px; font-weight: bold; padding: 8px; background: #f8f9fa; border-radius: 4px;"></div>'
+                    );
+                    helpDiv = $('.permission-help');
+                }
+            }
+            helpDiv.html(helpText);
+            
+            // Auto-check the permission checkbox for admins and teachers
+            if (setStaffField.length) {
+                if (shouldCheck && selectedRole !== 'student') {
+                    setStaffField.prop('checked', true);
+                } else if (selectedRole === 'student') {
+                    setStaffField.prop('checked', false);
+                }
+            }
+        }
+    }
+    
+    function addRoleDescriptions() {
+        const roleField = $('#id_role');
+        if (roleField.length && !$('.role-descriptions').length) {
+            roleField.parent().append(`
+                <div class="role-descriptions" style="margin-top: 10px; padding: 10px; background: #f9f9f9; border-radius: 4px;">
+                    <strong>Role Descriptions:</strong><br>
+                    <div style="margin-top: 5px;">
+                        <strong style="color: purple;">👑 Admin:</strong> Full system access, can manage all users and settings<br>
+                        <strong style="color: blue;">👨‍🏫 Teacher:</strong> Can create courses, manage attendance sessions<br>
+                        <strong style="color: green;">👨‍🎓 Student:</strong> Can mark attendance, view own records
+                    </div>
+                </div>
+            `);
+        }
+    }
+    
+    // Initialize on page load with multiple attempts
+    $(document).ready(function() {
+        console.log('User add form JavaScript loaded'); // Debug log
+        
+        // Immediate execution
+        initializeForm();
+        
+        // Fallback with small delay
+        setTimeout(initializeForm, 50);
+        
+        // Another fallback with longer delay
+        setTimeout(initializeForm, 200);
+        
+        function initializeForm() {
+            console.log('Initializing form...'); // Debug log
+            console.log('Role field found:', $('#id_role').length); // Debug log
+            console.log('Student ID field found:', $('#id_student_id').length); // Debug log
+            console.log('Auto-generate field found:', $('#id_auto_generate_student_id').length); // Debug log
+            
+            // Apply initial role class to form
+            const initialRole = $('#id_role').val();
+            if (initialRole) {
+                console.log('Initial role:', initialRole);
+                const form = $('#id_role').closest('form');
+                form.removeClass('role-admin role-teacher role-student');
+                form.addClass('role-' + initialRole);
+            }
+            
+            toggleStudentFields();
+            updatePermissionHints();
+            addRoleDescriptions();
+        }
+        
+        // Listen for role changes with delegation
+        $(document).on('change', '#id_role', function() {
+            console.log('Role changed to:', $(this).val()); // Debug log
+            toggleStudentFields();
+            updatePermissionHints();
+            
+            // Add visual feedback
+            const role = $(this).val();
+            const form = $(this).closest('form');
+            form.removeClass('role-admin role-teacher role-student');
+            if (role) {
+                form.addClass('role-' + role);
+            }
+        });
+        
+        // Auto-generate student ID functionality with delegation
+        $(document).on('change', '#id_auto_generate_student_id', function() {
+            const studentIdField = $('#id_student_id');
+            const roleField = $('#id_role');
+            
+            console.log('Auto-generate checkbox changed:', $(this).is(':checked')); // Debug log
+            
+            if ($(this).is(':checked') && roleField.val() === 'student') {
+                // Generate a preview student ID
+                const randomId = 'STU' + String(Math.floor(Math.random() * 90000 + 10000));
+                studentIdField.val(randomId);
+                studentIdField.prop('readonly', true);
+                studentIdField.css({
+                    'background-color': '#f0f0f0',
+                    'border-color': '#28a745'
+                });
+                
+                // Add generated indicator
+                $('.generated-indicator').remove(); // Remove existing first
+                studentIdField.after(
+                    '<div class="generated-indicator" style="color: green; font-size: 11px; margin-top: 2px; font-weight: bold;">' +
+                    '✅ Student ID will be auto-generated on save (Preview: ' + randomId + ')' +
+                    '</div>'
+                );
+            } else {
+                studentIdField.prop('readonly', false);
+                studentIdField.css({
+                    'background-color': '',
+                    'border-color': ''
+                });
+                $('.generated-indicator').remove();
+                
+                // Clear the field if unchecked
+                if (!$(this).is(':checked')) {
+                    studentIdField.val('');
+                }
+            }
+        });
+        
+        // Email validation
+        $('#id_email').on('blur', function() {
+            const email = $(this).val();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email && !emailRegex.test(email)) {
+                if (!$('.email-error').length) {
+                    $(this).after('<div class="email-error" style="color: red; font-size: 11px;">Please enter a valid email address</div>');
+                }
+                $(this).css('border-color', 'red');
+            } else {
+                $('.email-error').remove();
+                $(this).css('border-color', '');
+            }
+        });
+        
+        // Initialize role class
+        const initialRole = $('#id_role').val();
+        if (initialRole) {
+            $('form').addClass('role-' + initialRole);
+        }
+        
+        // Add form validation summary
+        $('form').prepend(`
+            <div class="form-help" style="background: #e7f3ff; border: 1px solid #bee5eb; padding: 15px; border-radius: 4px; margin-bottom: 20px;">
+                <h4 style="margin-top: 0; color: #0c5460;">📋 Quick Guide:</h4>
+                <ul style="margin-bottom: 0;">
+                    <li><strong>Username:</strong> Must be unique, used for login</li>
+                    <li><strong>Email:</strong> Required, used for notifications</li>
+                    <li><strong>Role:</strong> Determines user permissions and available features</li>
+                    <li><strong>Student ID:</strong> Only for students, can be auto-generated</li>
+                </ul>
+            </div>
+        `);
+    });
+    
+})(django.jQuery);
+</script>
+
+<style>
+/* Enhanced styling for add form */
+/* DEFAULT: Hide student fields initially until role is selected */
+.field-student_id,
+.field-auto_generate_student_id,
+.form-row:has(#id_student_id),
+.form-row:has(#id_auto_generate_student_id) {
+    display: none !important;
+}
+
+.role-admin .field-role {
+    border-left: 5px solid purple;
+    padding-left: 15px;
+}
+
+.role-teacher .field-role {
+    border-left: 5px solid blue;
+    padding-left: 15px;
+}
+
+.role-student .field-role {
+    border-left: 5px solid green;
+    padding-left: 15px;
+}
+
+/* Form section styling */
+.role-admin .module {
+    border-top: 3px solid purple;
+}
+
+.role-teacher .module {
+    border-top: 3px solid blue;
+}
+
+.role-student .module {
+    border-top: 3px solid green;
+}
+
+/* CRITICAL: Hide student fields by default for non-students */
+/* This CSS rule handles field visibility as a fallback */
+
+/* Hide student ID fields for admin and teacher roles */
+.role-admin .field-student_id,
+.role-admin .form-row:has(#id_student_id),
+.role-admin .field-auto_generate_student_id,
+.role-admin .form-row:has(#id_auto_generate_student_id) {
+    display: none !important;
+}
+
+.role-teacher .field-student_id,
+.role-teacher .form-row:has(#id_student_id),
+.role-teacher .field-auto_generate_student_id,
+.role-teacher .form-row:has(#id_auto_generate_student_id) {
+    display: none !important;
+}
+
+/* Show student ID fields only for student role */
+.role-student .field-student_id,
+.role-student .form-row:has(#id_student_id),
+.role-student .field-auto_generate_student_id,
+.role-student .form-row:has(#id_auto_generate_student_id) {
+    display: block !important;
+}
+
+/* Alternative selectors for different Django admin structures */
+.role-admin [class*="student_id"],
+.role-teacher [class*="student_id"] {
+    display: none !important;
+}
+
+.role-admin [class*="auto_generate"],
+.role-teacher [class*="auto_generate"] {
+    display: none !important;
+}
+
+/* Hidden by role class */
+.hidden-by-role {
+    display: none !important;
+}
+
+/* Required field indicators */
+.form-row.required label:after {
+    content: " *";
+    color: red;
+    font-weight: bold;
+}
+
+/* Success indicators */
+.success-indicator {
+    color: green;
+    font-weight: bold;
+}
+
+.error-indicator {
+    color: red;
+    font-weight: bold;
+}
+
+/* Smooth transitions */
+.form-row {
+    transition: all 0.3s ease;
+}
+
+/* Help text styling */
+.permission-help {
+    padding: 8px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    border-left: 4px solid #28a745;
+}
+
+/* Role descriptions styling */
+.role-descriptions {
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.role-descriptions strong {
+    font-size: 13px;
+}
+
+/* Enhanced visual feedback */
+.student-id-help {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Debug highlighting - remove in production */
+.field-student_id {
+    border: 1px dashed red;
+}
+
+.field-auto_generate_student_id {
+    border: 1px dashed blue;
+}
+</style>
+{% endblock %}

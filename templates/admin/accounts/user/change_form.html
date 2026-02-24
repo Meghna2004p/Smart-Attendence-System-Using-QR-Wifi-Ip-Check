@@ -1,0 +1,168 @@
+{% extends "admin/change_form.html" %}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+<script>
+(function($) {
+    'use strict';
+    
+    function toggleStudentFields() {
+        const roleField = $('#id_role');
+        const studentIdRow = $('.field-student_id, .form-row:has(#id_student_id)');
+        
+        if (roleField.length) {
+            const selectedRole = roleField.val();
+            console.log('Change form - Selected role:', selectedRole); // Debug log
+            
+            if (selectedRole === 'student') {
+                studentIdRow.show().removeClass('hidden');
+                $('#id_student_id').closest('.form-row').show();
+                // Make student_id field required for students
+                $('#id_student_id').prop('required', true);
+                
+                // Add help text if not present
+                if (!$('.student-id-help').length) {
+                    studentIdRow.append(
+                        '<div class="student-id-help" style="color: #666; font-size: 11px; margin-top: 5px;">' +
+                        'Student ID is required for students and must be unique.' +
+                        '</div>'
+                    );
+                }
+            } else {
+                studentIdRow.hide().addClass('hidden');
+                $('#id_student_id').closest('.form-row').hide();
+                $('.student-id-help').remove();
+                // Note: Don't auto-clear student_id for existing users
+                $('#id_student_id').prop('required', false);
+            }
+        }
+    }
+    
+    function updatePermissionHints() {
+        const roleField = $('#id_role');
+        const setStaffField = $('#id_set_staff_permissions');
+        const permissionHelp = $('.field-set_staff_permissions .help');
+        
+        if (roleField.length && setStaffField.length) {
+            const selectedRole = roleField.val();
+            let helpText = '';
+            
+            switch(selectedRole) {
+                case 'admin':
+                    helpText = 'Admins will get Staff + Superuser permissions';
+                    break;
+                case 'teacher':
+                    helpText = 'Teachers will get Staff permissions (no Superuser)';
+                    break;
+                case 'student':
+                    helpText = 'Students will get regular user permissions';
+                    break;
+                default:
+                    helpText = 'Set permissions automatically based on role';
+            }
+            
+            if (permissionHelp.length) {
+                permissionHelp.text(helpText);
+            }
+        }
+    }
+    
+    // Initialize on page load
+    $(document).ready(function() {
+        toggleStudentFields();
+        updatePermissionHints();
+        
+        // Listen for role changes
+        $('#id_role').on('change', function() {
+            toggleStudentFields();
+            updatePermissionHints();
+        });
+        
+        // Auto-generate student ID functionality
+        $('#id_auto_generate_student_id').on('change', function() {
+            if ($(this).is(':checked') && $('#id_role').val() === 'student') {
+                // Generate a temporary student ID preview
+                const randomId = 'STU' + Math.floor(Math.random() * 90000 + 10000);
+                $('#id_student_id').val(randomId);
+            }
+        });
+        
+        // Add visual indicators for role-based fields
+        $('.field-role select').on('change', function() {
+            const role = $(this).val();
+            const form = $(this).closest('form');
+            
+            // Remove existing role classes
+            form.removeClass('role-admin role-teacher role-student');
+            
+            // Add new role class
+            if (role) {
+                form.addClass('role-' + role);
+            }
+        });
+        
+        // Initialize role class
+        const initialRole = $('#id_role').val();
+        if (initialRole) {
+            $('form').addClass('role-' + initialRole);
+        }
+    });
+    
+})(django.jQuery);
+</script>
+
+<style>
+/* Role-specific styling */
+.role-admin .field-role {
+    border-left: 4px solid purple;
+    padding-left: 10px;
+}
+
+.role-teacher .field-role {
+    border-left: 4px solid blue;
+    padding-left: 10px;
+}
+
+.role-student .field-role {
+    border-left: 4px solid green;
+    padding-left: 10px;
+}
+
+/* Hide student fields by default for non-students */
+.field-student_id,
+.field-auto_generate_student_id {
+    transition: all 0.3s ease;
+}
+
+/* Highlight required fields */
+.required .field-student_id label::after {
+    content: " *";
+    color: red;
+}
+
+/* Style for permission hints */
+.field-set_staff_permissions .help {
+    font-weight: bold;
+    color: #666;
+}
+
+/* Visual feedback for form sections */
+.module.aligned .form-row {
+    border-radius: 4px;
+    margin-bottom: 10px;
+    padding: 5px;
+}
+
+.role-admin .form-row {
+    background-color: rgba(128, 0, 128, 0.05);
+}
+
+.role-teacher .form-row {
+    background-color: rgba(0, 0, 255, 0.05);
+}
+
+.role-student .form-row {
+    background-color: rgba(0, 128, 0, 0.05);
+}
+</style>
+{% endblock %}

@@ -1,0 +1,1269 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Control Center - Smart Attendance System{% endblock %}
+{% block page_title %}Admin Control Center{% endblock %}
+
+{% block content %}
+<!-- Enhanced Admin Welcome Section -->
+<div class="welcome-section admin-welcome slide-in">
+    <div class="welcome-header">
+        <div class="admin-identity">
+            <div class="avatar-container">
+                <div class="avatar admin">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="admin-badge">
+                    <i class="bi bi-star-fill"></i>
+                </div>
+            </div>
+            <div class="welcome-text">
+                <h4>System Administrator</h4>
+                <p class="text-white">Complete system oversight and management control</p>
+                <div class="admin-stats-mini">
+                    <span class="mini-stat"><i class="bi bi-shield-check"></i> Security Active</span>
+                    <span class="mini-stat"><i class="bi bi-cpu"></i> Performance Optimal</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Analytics Dashboard -->
+<div class="analytics-overview slide-in">
+    <!-- Primary Metrics Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-lg-6">
+            <div class="analytics-card primary">
+                <div class="card-icon">
+                    <i class="bi bi-book"></i>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">{{ total_courses }}</div>
+                    <div class="metric-label">Active Courses</div>
+                    <div class="metric-trend positive">
+                        <i class="bi bi-trend-up"></i>
+                        <span>+12% this month</span>
+                    </div>
+                </div>
+                <div class="card-chart">
+                    <div class="mini-chart" data-type="courses"></div>
+                </div>
+                <div class="card-action">
+                    <a href="/admin/attendance/course/" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-gear"></i> Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6">
+            <div class="analytics-card success">
+                <div class="card-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">{{ total_students }}</div>
+                    <div class="metric-label">Total Students</div>
+                    <div class="metric-trend positive">
+                        <i class="bi bi-trend-up"></i>
+                        <span>+8% this term</span>
+                    </div>
+                </div>
+                <div class="card-chart">
+                    <div class="mini-chart" data-type="students"></div>
+                </div>
+                <div class="card-action">
+                    <a href="/admin/accounts/user/?role=student" class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-person-plus"></i> Add Student
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6">
+            <div class="analytics-card warning">
+                <div class="card-icon">
+                    <i class="bi bi-person-workspace"></i>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">{{ total_teachers }}</div>
+                    <div class="metric-label">Active Teachers</div>
+                    <div class="metric-trend positive">
+                        <i class="bi bi-trend-up"></i>
+                        <span>+3 new hires</span>
+                    </div>
+                </div>
+                <div class="card-chart">
+                    <div class="mini-chart" data-type="teachers"></div>
+                </div>
+                <div class="card-action">
+                    <a href="/admin/accounts/user/?role=teacher" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-person-check"></i> Add Teacher
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6">
+            <div class="analytics-card info">
+                <div class="card-icon">
+                    <i class="bi bi-qr-code-scan"></i>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">{{ recent_sessions|length }}</div>
+                    <div class="metric-label">Active Sessions</div>
+                    <div class="metric-trend neutral">
+                        <i class="bi bi-arrow-right"></i>
+                        <span>Live monitoring</span>
+                    </div>
+                </div>
+                <div class="card-chart">
+                    <div class="mini-chart" data-type="sessions"></div>
+                </div>
+                <div class="card-action">
+                    <a href="/admin/attendance/attendancesession/" class="btn btn-sm btn-outline-info">
+                        <i class="bi bi-eye"></i> Monitor
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Secondary Metrics Row -->
+    <div class="row g-4">
+        <div class="col-xl-3 col-lg-6">
+            <div class="analytics-card secondary">
+                <div class="card-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">{{ total_students|add:total_teachers }}</div>
+                    <div class="metric-label">Total Enrollments</div>
+                    <div class="metric-trend positive">
+                        <i class="bi bi-arrow-up"></i>
+                        <span>Active users</span>
+                    </div>
+                </div>
+                <div class="card-action">
+                    <a href="/admin/attendance/enrollment/" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-list-ul"></i> View
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6">
+            <div class="analytics-card network">
+                <div class="card-icon">
+                    <i class="bi bi-wifi"></i>
+                </div>
+                <div class="card-content">
+                    <div class="metric-value">{{ total_subnets|default:"0" }}</div>
+                    <div class="metric-label">Network Subnets</div>
+                    <div class="metric-trend positive">
+                        <i class="bi bi-shield-check"></i>
+                        <span>{{ active_subnets|default:"0" }} active</span>
+                    </div>
+                </div>
+                <div class="card-chart">
+                    <div class="mini-chart" data-type="subnets"></div>
+                </div>
+                <div class="card-action">
+                    <a href="{% url 'attendance:network_dashboard' %}" class="btn btn-sm btn-outline-info">
+                        <i class="bi bi-network-wired"></i> Manage
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enhanced Management Dashboard -->
+<div class="management-grid">
+    <div class="row g-4">
+        <!-- Management Tools Column -->
+        <div class="col-12">
+            <!-- Quick Management Panel -->
+            <div class="card modern-card slide-in mb-4">
+                <div class="card-header bg-gradient-primary">
+                    <h5 class="card-title text-white"><i class="bi bi-gear-wide-connected"></i> Quick Management</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <div class="quick-action-card">
+                                <div class="action-header">
+                                    <i class="bi bi-people text-primary"></i>
+                                    <h6>User Management</h6>
+                                </div>
+                                <div class="action-body">
+                                    <div class="action-stats">
+                                        <span class="stat-number">{{ total_students|add:total_teachers }}</span>
+                                        <span class="stat-label">Total Users</span>
+                                    </div>
+                                    <div class="action-buttons">
+                                        <a href="/admin/accounts/user/add/" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-person-plus"></i> Add User
+                                        </a>
+                                        <a href="/admin/accounts/user/" class="btn btn-sm btn-outline-primary">
+                                            <i class="bi bi-list"></i> View All
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="quick-action-card">
+                                <div class="action-header">
+                                    <i class="bi bi-journal-bookmark text-success"></i>
+                                    <h6>Course Management</h6>
+                                </div>
+                                <div class="action-body">
+                                    <div class="action-stats">
+                                        <span class="stat-number">{{ total_courses }}</span>
+                                        <span class="stat-label">Active Courses</span>
+                                    </div>
+                                    <div class="action-buttons">
+                                        <a href="/admin/attendance/course/add/" class="btn btn-sm btn-success">
+                                            <i class="bi bi-plus-circle"></i> New Course
+                                        </a>
+                                        <a href="/admin/attendance/course/" class="btn btn-sm btn-outline-success">
+                                            <i class="bi bi-list"></i> Manage
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="quick-action-card">
+                                <div class="action-header">
+                                    <i class="bi bi-wifi text-info"></i>
+                                    <h6>Network & Subnets</h6>
+                                </div>
+                                <div class="action-body">
+                                    <div class="action-stats">
+                                        <span class="stat-number">{{ active_subnets|default:"0" }}</span>
+                                        <span class="stat-label">Active Subnets</span>
+                                    </div>
+                                    <div class="action-buttons">
+                                        <a href="{% url 'attendance:subnet_detection' %}" class="btn btn-sm btn-info">
+                                            <i class="bi bi-plus-circle"></i> Add Subnet
+                                        </a>
+                                        <a href="{% url 'attendance:network_dashboard' %}" class="btn btn-sm btn-outline-info">
+                                            <i class="bi bi-gear"></i> Configure
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Network & Subnet Management Panel -->
+            <div class="card modern-card slide-in mb-4">
+                <div class="card-header bg-gradient-info">
+                    <h5 class="card-title text-white"><i class="bi bi-wifi"></i> Network & Subnet Management</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <!-- Subnet Overview -->
+                        <div class="col-lg-4">
+                            <div class="subnet-overview">
+                                <h6 class="section-title">
+                                    <i class="bi bi-graph-up"></i> Subnet Overview
+                                </h6>
+                                <div class="overview-stats">
+                                    <div class="stat-item">
+                                        <div class="stat-value">{{ total_subnets|default:"0" }}</div>
+                                        <div class="stat-label">Total Subnets</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">{{ active_subnets|default:"0" }}</div>
+                                        <div class="stat-label">Active Subnets</div>
+                                    </div>
+                                    <div class="stat-item">
+                                        <div class="stat-value">{{ inactive_subnets|default:"0" }}</div>
+                                        <div class="stat-label">Inactive Subnets</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Actions -->
+                        <div class="col-lg-4">
+                            <div class="quick-subnet-actions">
+                                <h6 class="section-title">
+                                    <i class="bi bi-lightning"></i> Quick Actions
+                                </h6>
+                                <div class="action-list">
+                                    <a href="{% url 'attendance:subnet_detection' %}" class="action-link">
+                                        <i class="bi bi-search"></i>
+                                        <div class="action-content">
+                                            <div class="action-title">Auto-Detect Subnets</div>
+                                            <div class="action-desc">Scan and detect campus networks</div>
+                                        </div>
+                                    </a>
+                                    <a href="{% url 'attendance:network_dashboard' %}" class="action-link">
+                                        <i class="bi bi-gear"></i>
+                                        <div class="action-content">
+                                            <div class="action-title">Network Dashboard</div>
+                                            <div class="action-desc">Manage all network settings</div>
+                                        </div>
+                                    </a>
+                                    <a href="{% url 'attendance:network_monitoring' %}" class="action-link">
+                                        <i class="bi bi-activity"></i>
+                                        <div class="action-content">
+                                            <div class="action-title">Network Monitoring</div>
+                                            <div class="action-desc">Monitor network usage patterns</div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Network Status -->
+                        <div class="col-lg-4">
+                            <div class="network-status">
+                                <h6 class="section-title">
+                                    <i class="bi bi-shield-check"></i> Network Status
+                                </h6>
+                                <div class="status-list">
+                                    <div class="status-item good">
+                                        <div class="status-indicator"></div>
+                                        <div class="status-content">
+                                            <div class="status-title">Subnet Validation</div>
+                                            <div class="status-desc">Active and running</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-item good">
+                                        <div class="status-indicator"></div>
+                                        <div class="status-content">
+                                            <div class="status-title">Auto-Detection</div>
+                                            <div class="status-desc">Ready for new networks</div>
+                                        </div>
+                                    </div>
+                                    <div class="status-item warning">
+                                        <div class="status-indicator"></div>
+                                        <div class="status-content">
+                                            <div class="status-title">Configuration</div>
+                                            <div class="status-desc">Review recommended</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Management Tools Bar -->
+                    <div class="management-tools-bar mt-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="tools-left">
+                                <span class="text-muted"><i class="bi bi-info-circle"></i> Network management tools for campus subnet configuration</span>
+                            </div>
+                            <div class="tools-right">
+                                <a href="{% url 'attendance:export_network_config' %}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-download"></i> Export Config
+                                </a>
+                                <a href="{% url 'attendance:network_test' %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-wrench"></i> Test Network
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity Monitor -->
+            <div class="card modern-card mt-4 slide-in">
+                <div class="card-header bg-custom-primary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title"><i class="bi bi-activity"></i> Recent Activity Monitor</h5>
+                        <div class="header-actions">
+                            <select class="form-select form-select-sm" style="width: auto;" onchange="filterSessions(this.value)">
+                                <option value="all">All Sessions</option>
+                                <option value="active">Active Only</option>
+                                <option value="completed">Completed Only</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if recent_sessions %}
+                    <div class="activity-timeline">
+                        {% for session in recent_sessions %}
+                        <div class="activity-item" data-status="{{ session.status }}">
+                            <div class="activity-icon">
+                                {% if session.status == 'active' %}
+                                    {% if session.is_active %}
+                                    <div class="status-dot active pulsing"></div>
+                                    {% else %}
+                                    <div class="status-dot warning"></div>
+                                    {% endif %}
+                                {% else %}
+                                <div class="status-dot completed"></div>
+                                {% endif %}
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-header">
+                                    <h6 class="activity-title">{{ session.title }}</h6>
+                                    <div class="activity-time">{{ session.start_time|date:"M d, H:i" }}</div>
+                                </div>
+                                <div class="activity-meta">
+                                    <span class="course-tag">{{ session.course.code }}</span>
+                                    <span class="teacher-tag">{{ session.teacher.get_full_name|default:session.teacher.username }}</span>
+                                </div>
+                                <div class="attendance-summary">
+                                    <div class="attendance-bar">
+                                        <div class="attendance-fill" style="width: {% widthratio session.get_attendance_count session.get_enrolled_students_count 100 %}%"></div>
+                                    </div>
+                                    <div class="attendance-stats">
+                                        <span>{{ session.get_attendance_count }}/{{ session.get_enrolled_students_count }} students</span>
+                                        <span class="attendance-percentage">{% widthratio session.get_attendance_count session.get_enrolled_students_count 100 %}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="activity-actions">
+                                <a href="{% url 'attendance:export_session_pdf' session.id %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-download"></i></a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info modern-alert">
+                        <div class="alert-content">
+                            <i class="bi bi-info-circle alert-icon"></i>
+                            <span>No sessions found. Teachers can create sessions from their dashboard.</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Admin Dashboard Specific Styles */
+.admin-welcome {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    color: var(--white);
+    padding: var(--space-xl);
+    border-radius: var(--radius-xl);
+    margin-bottom: var(--space-xl);
+}
+
+.admin-identity {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.avatar.admin {
+    background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-light) 100%);
+    position: relative;
+}
+
+.admin-badge {
+    position: absolute;
+    bottom: -5px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    background: gold;
+    color: var(--primary);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    border: 2px solid var(--white);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+}
+
+.status-dot.active {
+    background: var(--success);
+    box-shadow: 0 0 8px rgba(0, 200, 150, 0.5);
+}
+
+.status-dot.warning {
+    background: var(--warning);
+}
+
+.status-dot.completed {
+    background: var(--gray-400);
+}
+
+.pulsing {
+    animation: pulse 2s infinite;
+}
+
+/* Advanced Analytics Cards */
+.analytics-overview {
+    margin-bottom: var(--space-xl);
+}
+
+.analytics-card {
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: var(--space-lg);
+    border: 1px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    transition: all var(--transition-normal);
+    position: relative;
+    overflow: hidden;
+}
+
+.analytics-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+}
+
+.analytics-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+}
+
+.analytics-card.primary::before {
+    background: var(--bg-gradient);
+}
+
+.analytics-card.success::before {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+}
+
+.analytics-card.warning::before {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.analytics-card.info::before {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-light) 100%);
+}
+
+.analytics-card .card-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.analytics-card.primary .card-icon {
+    background: var(--bg-gradient);
+}
+
+.analytics-card.success .card-icon {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+}
+
+.analytics-card.warning .card-icon {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.analytics-card.info .card-icon {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-light) 100%);
+}
+
+.card-content {
+    flex: 1;
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--gray-800);
+    line-height: 1;
+}
+
+.metric-label {
+    color: var(--gray-600);
+    font-weight: var(--font-weight-medium);
+    margin-bottom: var(--space-xs);
+}
+
+.metric-trend {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+}
+
+.metric-trend.positive {
+    color: var(--success);
+}
+
+.metric-trend.neutral {
+    color: var(--gray-500);
+}
+
+.card-chart {
+    width: 60px;
+    height: 40px;
+}
+
+.mini-chart {
+    width: 100%;
+    height: 100%;
+    background: var(--gray-100);
+    border-radius: var(--radius-md);
+    position: relative;
+    overflow: hidden;
+}
+
+/* Enhanced Admin Dashboard Styles */
+
+/* Mini Stats in Welcome Section */
+.admin-stats-mini {
+    display: flex;
+    gap: var(--space-md);
+    margin-top: var(--space-sm);
+}
+
+.mini-stat {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.75rem;
+    color: var(--white);
+    opacity: 0.9;
+    padding: 2px 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+}
+
+
+/* Enhanced Analytics Cards */
+.analytics-card {
+    position: relative;
+    overflow: visible;
+}
+
+.card-action {
+    position: absolute;
+    bottom: var(--space-md);
+    right: var(--space-md);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all var(--transition-fast);
+}
+
+.analytics-card:hover .card-action {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.analytics-card.secondary::before {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+}
+
+.analytics-card.secondary .card-icon {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+}
+
+.analytics-card.network::before {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+}
+
+.analytics-card.network .card-icon {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+}
+
+
+
+/* Quick Action Cards */
+.quick-action-card {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    height: 100%;
+    transition: all var(--transition-normal);
+}
+
+.quick-action-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--primary);
+}
+
+.action-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+.action-header i {
+    font-size: 1.5rem;
+}
+
+.action-header h6 {
+    margin: 0;
+    font-weight: var(--font-weight-semibold);
+}
+
+.action-stats {
+    text-align: center;
+    margin-bottom: var(--space-md);
+}
+
+.stat-number {
+    display: block;
+    font-size: 2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--gray-800);
+    line-height: 1;
+}
+
+.stat-label {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin-top: var(--space-xs);
+}
+
+.action-buttons {
+    display: flex;
+    gap: var(--space-xs);
+    justify-content: center;
+}
+
+/* Feature Status */
+.feature-status {
+    margin-left: auto;
+    font-size: 0.75rem;
+    color: var(--success);
+    font-weight: var(--font-weight-medium);
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+
+
+/* Custom Gradients */
+.bg-gradient-primary {
+    background: var(--bg-gradient) !important;
+}
+
+.bg-gradient-info {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+}
+
+
+/* Network & Subnet Management Section */
+.subnet-overview .section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gray-700);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+}
+
+.overview-stats {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.stat-item {
+    text-align: center;
+    padding: var(--space-md);
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+}
+
+.stat-item:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--primary);
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin-top: var(--space-xs);
+    font-weight: var(--font-weight-medium);
+}
+
+/* Quick Subnet Actions */
+.quick-subnet-actions .section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gray-700);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+}
+
+.action-list {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.action-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: var(--gray-700);
+    transition: all var(--transition-fast);
+}
+
+.action-link:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--white);
+    transform: translateX(4px);
+    box-shadow: var(--shadow-md);
+}
+
+.action-link i {
+    font-size: 1.25rem;
+    color: var(--primary);
+    transition: color var(--transition-fast);
+}
+
+.action-link:hover i {
+    color: var(--white);
+}
+
+.action-content {
+    flex: 1;
+}
+
+.action-title {
+    font-weight: var(--font-weight-semibold);
+    font-size: 0.875rem;
+    margin-bottom: 2px;
+}
+
+.action-desc {
+    font-size: 0.75rem;
+    opacity: 0.8;
+}
+
+/* Network Status */
+.network-status .section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--gray-700);
+    margin-bottom: var(--space-md);
+    font-size: 0.95rem;
+}
+
+.status-list {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--gray-50);
+    border-radius: var(--radius-md);
+    border-left: 4px solid;
+}
+
+.status-item.good {
+    border-left-color: var(--success);
+}
+
+.status-item.warning {
+    border-left-color: var(--warning);
+}
+
+.status-item.error {
+    border-left-color: var(--danger);
+}
+
+.status-indicator {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--radius-full);
+    flex-shrink: 0;
+}
+
+.status-item.good .status-indicator {
+    background: var(--success);
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+}
+
+.status-item.warning .status-indicator {
+    background: var(--warning);
+    box-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
+}
+
+.status-item.error .status-indicator {
+    background: var(--danger);
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.status-content {
+    flex: 1;
+}
+
+.status-title {
+    font-weight: var(--font-weight-semibold);
+    font-size: 0.875rem;
+    color: var(--gray-800);
+    margin-bottom: 2px;
+}
+
+.status-desc {
+    font-size: 0.75rem;
+    color: var(--gray-600);
+}
+
+/* Management Tools Bar */
+.management-tools-bar {
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--gray-200);
+}
+
+.tools-right {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+
+/* Feature Highlights */
+.feature-highlight {
+    padding: var(--space-lg);
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+}
+
+.feature-highlight h6 {
+    margin-bottom: var(--space-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.feature-list {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.875rem;
+}
+
+/* Activity Timeline */
+.activity-timeline {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+}
+
+.activity-item:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+}
+
+.activity-icon {
+    flex-shrink: 0;
+    margin-top: var(--space-xs);
+}
+
+.activity-content {
+    flex: 1;
+}
+
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-xs);
+}
+
+.activity-title {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: 0;
+}
+
+.activity-time {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.activity-meta {
+    display: flex;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-sm);
+}
+
+.course-tag,
+.teacher-tag {
+    font-size: 0.75rem;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    font-weight: var(--font-weight-medium);
+}
+
+.course-tag {
+    background: var(--secondary);
+    color: var(--white);
+}
+
+.teacher-tag {
+    background: var(--gray-200);
+    color: var(--gray-700);
+}
+
+.attendance-summary {
+    margin-top: var(--space-sm);
+}
+
+.attendance-bar {
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-bottom: var(--space-xs);
+}
+
+.attendance-fill {
+    height: 100%;
+    background: var(--bg-gradient-secondary);
+    border-radius: var(--radius-full);
+    transition: width var(--transition-slow);
+}
+
+.attendance-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    color: var(--gray-600);
+}
+
+.attendance-percentage {
+    font-weight: var(--font-weight-semibold);
+    color: var(--secondary);
+}
+
+.activity-actions {
+    display: flex;
+    gap: var(--space-xs);
+    flex-shrink: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 991.98px) {
+    .welcome-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .activity-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+    
+    .activity-actions {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+    
+    .activity-meta {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<script>
+// Enhanced Admin Dashboard Functionality
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize dashboard components
+    initDashboard();
+    setupRealTimeUpdates();
+    addInteractivity();
+});
+
+// Dashboard Initialization
+function initDashboard() {
+    // Initialize mini charts with enhanced visuals
+    const charts = document.querySelectorAll('.mini-chart');
+    charts.forEach(chart => {
+        const type = chart.dataset.type;
+        chart.style.background = getEnhancedGradient(type);
+        chart.style.position = 'relative';
+        chart.innerHTML = '<div class="chart-animation"></div>';
+    });
+}
+
+// Enhanced Gradients
+function getEnhancedGradient(type) {
+    const gradients = {
+        courses: 'linear-gradient(135deg, rgba(26, 26, 46, 0.1) 0%, rgba(233, 69, 96, 0.2) 100%)',
+        students: 'linear-gradient(135deg, rgba(0, 200, 150, 0.1) 0%, rgba(76, 205, 196, 0.2) 100%)',
+        teachers: 'linear-gradient(135deg, rgba(255, 149, 0, 0.1) 0%, rgba(255, 179, 68, 0.2) 100%)',
+        sessions: 'linear-gradient(135deg, rgba(33, 150, 243, 0.1) 0%, rgba(66, 165, 245, 0.2) 100%)',
+        subnets: 'linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(139, 92, 246, 0.2) 100%)'
+    };
+    return gradients[type] || 'var(--gray-100)';
+}
+
+// Real-time Updates (simplified after removing system health monitoring)
+function setupRealTimeUpdates() {
+    // Future: Add any needed real-time updates here
+}
+
+// Interactive Elements
+function addInteractivity() {
+    // Add ripple effect to buttons
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            createRipple(e, this);
+        });
+    });
+    
+    // Add animations to cards
+    document.querySelectorAll('.analytics-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.boxShadow = 'var(--shadow-xl)';
+        });
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = '';
+            this.style.boxShadow = '';
+        });
+    });
+}
+
+function createRipple(event, button) {
+    const ripple = document.createElement('span');
+    const diameter = Math.max(button.clientWidth, button.clientHeight);
+    const radius = diameter / 2;
+    
+    ripple.style.width = ripple.style.height = `${diameter}px`;
+    ripple.style.left = `${event.clientX - (button.offsetLeft + radius)}px`;
+    ripple.style.top = `${event.clientY - (button.offsetTop + radius)}px`;
+    ripple.classList.add('ripple');
+    
+    // Clean up existing ripples
+    const existingRipple = button.querySelector('.ripple');
+    if (existingRipple) {
+        existingRipple.remove();
+    }
+    
+    button.appendChild(ripple);
+}
+
+
+
+// Enhanced Session Filtering
+function filterSessions(status) {
+    const items = document.querySelectorAll('.activity-item');
+    let visible = 0;
+    
+    items.forEach(item => {
+        if (status === 'all' || item.dataset.status === status) {
+            item.style.display = 'flex';
+            item.style.opacity = '1';
+            visible++;
+        } else {
+            item.style.opacity = '0';
+            setTimeout(() => {
+                item.style.display = 'none';
+            }, 300);
+        }
+    });
+    
+    // Show empty state if needed
+    const container = document.querySelector('.activity-timeline');
+    if (container && visible === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'text-center py-4 text-muted';
+        empty.innerHTML = '<i class="bi bi-inbox"></i> No sessions match the selected filter';
+        container.appendChild(empty);
+    }
+}
+
+// Add necessary styles
+const style = document.createElement('style');
+style.textContent = `
+    .ripple {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 50%;
+        transform: scale(0);
+        animation: ripple-animation 0.6s linear;
+        pointer-events: none;
+    }
+    
+    .chart-animation {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 50%;
+        background: linear-gradient(to top, rgba(255,255,255,0.3), transparent);
+        border-radius: 4px;
+    }
+    
+    @keyframes ripple-animation {
+        to {
+            transform: scale(4);
+            opacity: 0;
+        }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

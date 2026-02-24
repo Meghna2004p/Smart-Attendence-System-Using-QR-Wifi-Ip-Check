@@ -1,0 +1,220 @@
+{% extends "attendance/admin_dashboard.html" %}
+{% load static %}
+
+{% block title %}Network Management - {{ block.super }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    .network-card {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .stat-card {
+        text-align: center;
+        padding: 20px;
+        border-radius: 8px;
+        color: white;
+        margin-bottom: 15px;
+    }
+    .stat-valid { background: #28a745; }
+    .stat-invalid { background: #dc3545; }
+    .stat-total { background: #007bff; }
+    .stat-interfaces { background: #6f42c1; }
+    .btn-network { 
+        margin-right: 10px; 
+        margin-bottom: 10px; 
+    }
+    .alert-network {
+        border-left: 4px solid #007bff;
+        padding-left: 15px;
+    }
+    .ip-address {
+        font-family: 'Courier New', monospace;
+        background: #f1f1f1;
+        padding: 2px 4px;
+        border-radius: 3px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-network-wired"></i> Network Management Dashboard</h1>
+        <div>
+            <a href="{% url 'attendance:subnet_detection' %}" class="btn btn-primary btn-network">
+                <i class="fas fa-search"></i> Detect Subnets
+            </a>
+            <a href="{% url 'attendance:network_monitoring' %}" class="btn btn-info btn-network">
+                <i class="fas fa-chart-line"></i> Monitoring
+            </a>
+            <a href="{% url 'attendance:network_test' %}" class="btn btn-secondary btn-network">
+                <i class="fas fa-flask"></i> Test Network
+            </a>
+        </div>
+    </div>
+
+    <!-- System Information -->
+    {% if system_info %}
+    <div class="network-card">
+        <h4><i class="fas fa-server"></i> System Information</h4>
+        <div class="row">
+            <div class="col-md-3">
+                <strong>Hostname:</strong> {{ system_info.hostname|default:"Unknown" }}
+            </div>
+            <div class="col-md-3">
+                <strong>Platform:</strong> {{ system_info.platform|default:"Unknown" }}
+            </div>
+            <div class="col-md-3">
+                <strong>Interfaces:</strong> {{ system_info.active_interfaces|default:0 }}/{{ system_info.interface_count|default:0 }}
+            </div>
+            <div class="col-md-3">
+                {% if system_info.error %}
+                <span class="text-danger">Error: {{ system_info.error }}</span>
+                {% else %}
+                <span class="text-success"><i class="fas fa-check-circle"></i> System OK</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Network Statistics -->
+    {% if network_stats %}
+    <div class="row">
+        <div class="col-md-3">
+            <div class="stat-card stat-total">
+                <h3>{{ network_stats.validation_stats.total }}</h3>
+                <p>Total Connections (24h)</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-valid">
+                <h3>{{ network_stats.validation_stats.valid }}</h3>
+                <p>Valid Connections</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-invalid">
+                <h3>{{ network_stats.validation_stats.invalid }}</h3>
+                <p>Invalid Connections</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card stat-interfaces">
+                <h3>{{ current_config|length }}</h3>
+                <p>Configured Subnets</p>
+            </div>
+        </div>
+    </div>
+
+    {% if network_stats.recommendations %}
+    <div class="alert alert-warning alert-network">
+        <h5><i class="fas fa-exclamation-triangle"></i> Recommendations</h5>
+        <ul class="mb-0">
+            {% for recommendation in network_stats.recommendations %}
+            <li>{{ recommendation }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+    {% endif %}
+
+    <!-- Current Subnet Configuration -->
+    <div class="network-card">
+        <h4><i class="fas fa-cog"></i> Current Subnet Configuration</h4>
+        {% if current_config %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Name</th>
+                        <th>Subnet</th>
+                        <th>Description</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for subnet in current_config %}
+                    <tr>
+                        <td>
+                            {% if subnet.is_active %}
+                            <span class="badge badge-success">Active</span>
+                            {% else %}
+                            <span class="badge badge-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ subnet.name }}</td>
+                        <td><span class="ip-address">{{ subnet.subnet }}</span></td>
+                        <td>{{ subnet.description|truncatechars:50 }}</td>
+                        <td>{{ subnet.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <a href="{% url 'attendance:network_test' %}?test_ip={{ subnet.subnet|cut:'/' }}" 
+                               class="btn btn-sm btn-outline-primary" title="Test Subnet">
+                                <i class="fas fa-flask"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No subnets configured yet. 
+            <a href="{% url 'attendance:subnet_detection' %}">Run subnet detection</a> to get started.
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Recent Network Activity -->
+    {% if recent_activity %}
+    <div class="network-card">
+        <h4><i class="fas fa-history"></i> Recent Network Activity</h4>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Student</th>
+                        <th>Course</th>
+                        <th>IP Address</th>
+                        <th>Location Valid</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for activity in recent_activity %}
+                    <tr>
+                        <td>{{ activity.timestamp|timesince }} ago</td>
+                        <td>{{ activity.student }}</td>
+                        <td>{{ activity.course }}</td>
+                        <td><span class="ip-address">{{ activity.ip_address }}</span></td>
+                        <td>
+                            {% if activity.location_verified %}
+                            <i class="fas fa-check-circle text-success"></i>
+                            {% else %}
+                            <i class="fas fa-times-circle text-danger"></i>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+// Auto-refresh network stats every 30 seconds
+setTimeout(function() {
+    location.reload();
+}, 30000);
+</script>
+{% endblock %}

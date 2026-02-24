@@ -1,0 +1,645 @@
+{% extends 'base.html' %}
+
+{% block title %}Student Dashboard - Smart Attendance System{% endblock %}
+{% block page_title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="welcome-section slide-in">
+    <div class="welcome-header">
+        <div class="user-welcome">
+            <div class="avatar-container">
+                <div class="avatar">
+                    <i class="bi bi-person-circle"></i>
+                </div>
+                <div class="status-indicator online"></div>
+            </div>
+            <div class="welcome-text">
+                <h4>Welcome back, <span class="text-custom-secondary">{{ user.get_full_name|default:user.username }}</span></h4>
+                <p class="text-muted">Track and manage your attendance across all courses</p>
+            </div>
+        </div>
+        <div class="date-display">
+            <div class="date">
+                <i class="bi bi-calendar3"></i>
+                <span id="currentDate"></span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Overview Cards -->
+<div class="stats-overview slide-in">
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="stat-card-modern">
+                <div class="stat-icon primary">
+                    <i class="bi bi-calendar-check"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ recent_attendance|length }}</div>
+                    <div class="stat-description">Attendance Records</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-modern">
+                <div class="stat-icon success">
+                    <i class="bi bi-book"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ enrollments|length }}</div>
+                    <div class="stat-description">Enrolled Courses</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card-modern">
+                <div class="stat-icon warning">
+                    <i class="bi bi-award"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ recent_attendance|length|default:0 }}</div>
+                    <div class="stat-description">Sessions This Week</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Content Grid -->
+<div class="dashboard-grid">
+    <div class="row g-4">
+        <!-- Student Profile Card -->
+        <div class="col-lg-4">
+            <div class="card modern-card slide-in">
+                <div class="card-header bg-custom-secondary">
+                    <h5 class="card-title">
+                        <i class="bi bi-person-badge"></i> Your Profile
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="student-profile">
+                        <div class="profile-info">
+                            <div class="profile-item">
+                                <span class="profile-label">Student ID</span>
+                                <span class="profile-value">{{ user.student_id|default:"Not set" }}</span>
+                            </div>
+                            <div class="profile-item">
+                                <span class="profile-label">Phone</span>
+                                <span class="profile-value">{{ user.phone_number|default:"Not set" }}</span>
+                            </div>
+                            <div class="profile-item">
+                                <span class="profile-label">Email</span>
+                                <span class="profile-value">{{ user.email|default:"Not set" }}</span>
+                            </div>
+                            <div class="profile-item">
+                                <span class="profile-label">Registered Since</span>
+                                <span class="profile-value">{{ user.date_joined|date:"M d, Y"|default:"Not available" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- How to Mark Attendance Card -->
+            <div class="card modern-card mt-4 slide-in">
+                <div class="card-header bg-custom-primary">
+                    <h5 class="card-title">
+                        <i class="bi bi-qr-code-scan"></i> How It Works
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="attendance-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h6>Wait for session</h6>
+                                <p>Your teacher will start an attendance session</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h6>Connect to WiFi</h6>
+                                <p>Make sure you're on campus WiFi</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h6>Scan QR Code</h6>
+                                <p>Scan the teacher's displayed QR code</p>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">4</div>
+                            <div class="step-content">
+                                <h6>Confirmed!</h6>
+                                <p>Your attendance is automatically recorded</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Column Cards -->
+        <div class="col-lg-8">
+            <!-- Enrolled Courses Card -->
+            <div class="card modern-card slide-in">
+                <div class="card-header bg-custom-primary">
+                    <h5 class="card-title"><i class="bi bi-book"></i> Enrolled Courses</h5>
+                </div>
+                <div class="card-body">
+                    {% if enrollments %}
+                    <div class="courses-grid">
+                        {% for enrollment in enrollments %}
+                        <div class="course-card">
+                            <div class="course-icon">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                            <div class="course-details">
+                                <h6 class="course-code">{{ enrollment.course.code }}</h6>
+                                <div class="course-name">{{ enrollment.course.name }}</div>
+                                <div class="course-teacher">
+                                    <i class="bi bi-person"></i> {{ enrollment.course.teacher.get_full_name|default:enrollment.course.teacher.username }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info modern-alert">
+                        <div class="alert-content">
+                            <i class="bi bi-info-circle alert-icon"></i>
+                            <span>You are not enrolled in any courses yet. Contact your administrator for course enrollment.</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Recent Attendance Card -->
+            <div class="card modern-card mt-4 slide-in">
+                <div class="card-header bg-custom-dark">
+                    <h5 class="card-title"><i class="bi bi-clock-history"></i> Recent Attendance</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_attendance %}
+                    <div class="attendance-list">
+                        {% for record in recent_attendance %}
+                        <div class="attendance-item">
+                            <div class="attendance-status">
+                                {% if record.is_on_time %}
+                                <div class="status-badge success">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                {% else %}
+                                <div class="status-badge warning">
+                                    <i class="bi bi-clock"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="attendance-details">
+                                <div class="attendance-header">
+                                    <h6 class="attendance-title">{{ record.session.title }}</h6>
+                                    <div class="attendance-time">{{ record.session.start_time|date:"M d, Y" }}</div>
+                                </div>
+                                <div class="attendance-meta">
+                                    <div class="attendance-course">
+                                        <i class="bi bi-book"></i> {{ record.session.course.code }} - {{ record.session.course.name }}
+                                    </div>
+                                    <div class="attendance-mark-time">
+                                        <i class="bi bi-clock"></i> Marked at {{ record.marked_at|time:"H:i:s" }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="attendance-badge">
+                                {% if record.is_on_time %}
+                                <span class="badge bg-success">On Time</span>
+                                {% else %}
+                                <span class="badge bg-warning">Late</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info modern-alert">
+                        <div class="alert-content">
+                            <i class="bi bi-info-circle alert-icon"></i>
+                            <span>No attendance records yet. When your teacher creates a session, you can scan the QR code to mark attendance.</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Student Dashboard Specific Styles */
+.welcome-section {
+    margin-bottom: var(--space-xl);
+}
+
+.welcome-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-md);
+}
+
+.user-welcome {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.avatar-container {
+    position: relative;
+}
+
+.avatar {
+    width: 60px;
+    height: 60px;
+    background: var(--bg-gradient-secondary);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-md);
+}
+
+.status-indicator {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-radius: var(--radius-full);
+    border: 2px solid var(--white);
+    bottom: 0;
+    right: 0;
+}
+
+.status-indicator.online {
+    background: var(--success);
+}
+
+.welcome-text h4 {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-xs);
+}
+
+.date-display {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: var(--space-sm) var(--space-md);
+    box-shadow: var(--shadow-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--gray-700);
+}
+
+.date i {
+    margin-right: var(--space-xs);
+    color: var(--secondary);
+}
+
+/* Modern Stat Cards */
+.stats-overview {
+    margin-bottom: var(--space-xl);
+}
+
+.stat-card-modern {
+    display: flex;
+    align-items: center;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md);
+    gap: var(--space-md);
+    height: 100%;
+    transition: all var(--transition-normal);
+    border: 1px solid var(--gray-200);
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lg);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.stat-icon.primary {
+    background: var(--bg-gradient);
+}
+
+.stat-icon.success {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+}
+
+.stat-icon.warning {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 1.8rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--gray-800);
+    line-height: 1;
+}
+
+.stat-description {
+    color: var(--gray-500);
+    font-size: 0.875rem;
+    margin-top: var(--space-xs);
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    margin-bottom: var(--space-xl);
+}
+
+.modern-card {
+    border: none;
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: all var(--transition-normal);
+}
+
+.modern-card:hover {
+    box-shadow: var(--shadow-lg);
+}
+
+.modern-card .card-body {
+    padding: var(--space-xl);
+}
+
+.modern-card .card-header {
+    padding: var(--space-lg) var(--space-xl);
+}
+
+/* Student Profile */
+.student-profile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+.profile-info {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.profile-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+}
+
+.profile-label {
+    font-size: 0.8rem;
+    color: var(--gray-500);
+    font-weight: var(--font-weight-medium);
+}
+
+.profile-value {
+    font-weight: var(--font-weight-medium);
+    color: var(--gray-800);
+}
+
+/* Attendance Steps */
+.attendance-steps {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+}
+
+.step-number {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--bg-gradient-secondary);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+    flex-shrink: 0;
+}
+
+.step-content h6 {
+    margin-bottom: var(--space-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.step-content p {
+    margin-bottom: 0;
+    color: var(--gray-600);
+    font-size: 0.875rem;
+}
+
+/* Courses Grid */
+.courses-grid {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.course-card {
+    display: flex;
+    align-items: center;
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    transition: all var(--transition-fast);
+}
+
+.course-card:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+    transform: translateX(4px);
+}
+
+.course-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--bg-gradient);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    margin-right: var(--space-md);
+    flex-shrink: 0;
+}
+
+.course-details {
+    flex: 1;
+}
+
+.course-code {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-xs);
+}
+
+.course-name {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+    margin-bottom: var(--space-xs);
+}
+
+.course-teacher {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+/* Attendance List */
+.attendance-list {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.attendance-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    transition: all var(--transition-fast);
+}
+
+.attendance-item:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+}
+
+.attendance-status {
+    flex-shrink: 0;
+}
+
+.status-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--white);
+}
+
+.status-badge.success {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+}
+
+.status-badge.warning {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.attendance-details {
+    flex: 1;
+}
+
+.attendance-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-xs);
+}
+
+.attendance-title {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: 0;
+}
+
+.attendance-time {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.attendance-meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: 0.75rem;
+    color: var(--gray-600);
+}
+
+.attendance-course,
+.attendance-mark-time {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.attendance-badge {
+    flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    .welcome-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .attendance-meta {
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+    
+    .modern-card .card-body {
+        padding: var(--space-md);
+    }
+    
+    .modern-card .card-header {
+        padding: var(--space-md);
+    }
+    
+    .attendance-item {
+        flex-wrap: wrap;
+    }
+    
+    .attendance-badge {
+        margin-left: 52px; /* Match status badge width + gap */
+        margin-top: var(--space-xs);
+    }
+}
+</style>
+
+<script>
+    // Current date display
+    document.addEventListener('DOMContentLoaded', function() {
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        const currentDate = new Date().toLocaleDateString('en-US', options);
+        document.getElementById('currentDate').textContent = currentDate;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,865 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mark Attendance - {{ session.course.code }}{% endblock %}
+{% block page_title %}Mark Attendance{% endblock %}
+
+{% block content %}
+<div class="attendance-marking-container">
+    <!-- Success Animation Container -->
+    <div class="success-animation" id="successAnimation" style="display: none;">
+        <div class="success-checkmark">
+            <div class="check-icon">
+                <span class="icon-line line-tip"></span>
+                <span class="icon-line line-long"></span>
+                <div class="icon-circle"></div>
+                <div class="icon-fix"></div>
+            </div>
+        </div>
+        <h3>Attendance Confirmed!</h3>
+        <p>Your attendance has been successfully recorded.</p>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-xl-6 col-lg-8 col-md-10">
+            <!-- Main Attendance Card -->
+            <div class="card attendance-card slide-in">
+                <div class="card-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <i class="bi bi-qr-code-scan"></i>
+                        </div>
+                        <div class="header-text">
+                            <h4>Mark Your Attendance</h4>
+                            <p class="mb-0">Confirm your presence for this session</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    <!-- QR Code Display -->
+                    <div class="qr-display-section">
+                        <div class="qr-visual">
+                            <div class="qr-scanner-frame">
+                                <div class="scanner-line"></div>
+                                <i class="bi bi-qr-code qr-icon"></i>
+                            </div>
+                            <div class="scan-status">
+                                <div class="status-indicator success">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                <span class="status-text">QR Code Scanned Successfully</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Course Information -->
+                    <div class="course-info-card">
+                        <div class="course-header">
+                            <div class="course-icon">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+                            <div class="course-details">
+                                <h5 class="course-name">{{ session.course.name }}</h5>
+                                <div class="course-code">{{ session.course.code }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Session Information -->
+                    <div class="session-details-grid">
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="bi bi-bookmark-fill"></i>
+                            </div>
+                            <div class="detail-content">
+                                <div class="detail-label">Session</div>
+                                <div class="detail-value">{{ session.title }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="bi bi-geo-alt-fill"></i>
+                            </div>
+                            <div class="detail-content">
+                                <div class="detail-label">Location</div>
+                                <div class="detail-value">{{ session.location|default:"Not specified" }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="bi bi-person-fill"></i>
+                            </div>
+                            <div class="detail-content">
+                                <div class="detail-label">Teacher</div>
+                                <div class="detail-value">{{ session.teacher.get_full_name|default:session.teacher.username }}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <div class="detail-icon">
+                                <i class="bi bi-clock-fill"></i>
+                            </div>
+                            <div class="detail-content">
+                                <div class="detail-label">Time</div>
+                                <div class="detail-value">{{ session.start_time|date:"M j, Y g:i A" }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Student Information -->
+                    <div class="student-card">
+                        <div class="student-avatar">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <div class="student-info">
+                            <div class="student-name">{{ student.get_full_name|default:student.username }}</div>
+                            <div class="student-id">ID: {{ student.username }}</div>
+                            <div class="verification-status">
+                                <i class="bi bi-shield-check"></i>
+                                <span>Campus WiFi Verified</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Security Notice -->
+                    <div class="security-notice">
+                        <div class="security-icon">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </div>
+                        <div class="security-text">
+                            <strong>Secure Attendance</strong>
+                            <p>Your location has been verified through campus WiFi. This ensures authentic attendance marking.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="action-section">
+                        <form method="post" id="attendanceForm">
+                            {% csrf_token %}
+                            <div class="action-buttons">
+                                <button type="submit" class="btn btn-confirm" id="confirmBtn">
+                                    <div class="btn-content">
+                                        <i class="bi bi-check-circle-fill"></i>
+                                        <span>Confirm My Attendance</span>
+                                    </div>
+                                    <div class="btn-loading" style="display: none;">
+                                        <div class="spinner"></div>
+                                        <span>Processing...</span>
+                                    </div>
+                                </button>
+                                
+                                <a href="{% url 'attendance:student_dashboard' %}" class="btn btn-secondary">
+                                    <i class="bi bi-arrow-left"></i>
+                                    <span>Back to Dashboard</span>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Instructions Card -->
+            <div class="card instructions-card mt-4 slide-in">
+                <div class="card-body">
+                    <h6><i class="bi bi-info-circle text-primary"></i> How This Works</h6>
+                    <div class="instruction-steps">
+                        <div class="step">
+                            <div class="step-number">1</div>
+                            <span>You scanned the teacher's QR code</span>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">2</div>
+                            <span>System verified your campus WiFi connection</span>
+                        </div>
+                        <div class="step">
+                            <div class="step-number">3</div>
+                            <span>Click confirm to mark your attendance</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Attendance Marking Specific Styles */
+.attendance-marking-container {
+    min-height: 100vh;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--white) 100%);
+    padding: var(--space-xl) var(--space-md);
+    position: relative;
+}
+
+/* Success Animation */
+.success-animation {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 200, 150, 0.95);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    color: var(--white);
+    text-align: center;
+}
+
+.success-checkmark {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto var(--space-lg);
+    position: relative;
+}
+
+.check-icon {
+    width: 100px;
+    height: 100px;
+    position: relative;
+    border-radius: 50%;
+    box-sizing: content-box;
+    border: 4px solid var(--white);
+}
+
+.check-icon::before {
+    top: 3px;
+    left: -2px;
+    width: 30px;
+    transform-origin: 100% 50%;
+    border-radius: 100px 0 0 100px;
+}
+
+.check-icon::after {
+    top: 0;
+    left: 30px;
+    width: 60px;
+    transform-origin: 0 50%;
+    border-radius: 0 100px 100px 0;
+    animation: rotate-circle 4.25s ease-in;
+}
+
+.check-icon::before, .check-icon::after {
+    content: '';
+    height: 100px;
+    position: absolute;
+    background: var(--success);
+    transform: rotate(-45deg);
+}
+
+.icon-line {
+    height: 5px;
+    background-color: var(--white);
+    display: block;
+    border-radius: 2px;
+    position: absolute;
+    z-index: 10;
+}
+
+.icon-line.line-tip {
+    top: 46px;
+    left: 14px;
+    width: 25px;
+    transform: rotate(45deg);
+    animation: icon-line-tip 0.75s;
+}
+
+.icon-line.line-long {
+    top: 38px;
+    right: 8px;
+    width: 47px;
+    transform: rotate(-45deg);
+    animation: icon-line-long 0.75s;
+}
+
+.icon-circle {
+    top: -4px;
+    left: -4px;
+    z-index: 10;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    position: absolute;
+    box-sizing: content-box;
+    border: 4px solid rgba(255, 255, 255, 0.5);
+}
+
+.icon-fix {
+    top: 8px;
+    width: 5px;
+    left: 26px;
+    z-index: 1;
+    height: 85px;
+    position: absolute;
+    transform: rotate(-45deg);
+    background-color: var(--success);
+}
+
+@keyframes rotate-circle {
+    0% {
+        transform: rotate(-45deg);
+    }
+    5% {
+        transform: rotate(-45deg);
+    }
+    12% {
+        transform: rotate(-405deg);
+    }
+    100% {
+        transform: rotate(-405deg);
+    }
+}
+
+@keyframes icon-line-tip {
+    0% {
+        width: 0;
+        left: 1px;
+        top: 19px;
+    }
+    54% {
+        width: 0;
+        left: 1px;
+        top: 19px;
+    }
+    70% {
+        width: 50px;
+        left: -8px;
+        top: 37px;
+    }
+    84% {
+        width: 17px;
+        left: 21px;
+        top: 48px;
+    }
+    100% {
+        width: 25px;
+        left: 14px;
+        top: 45px;
+    }
+}
+
+@keyframes icon-line-long {
+    0% {
+        width: 0;
+        right: 46px;
+        top: 54px;
+    }
+    65% {
+        width: 0;
+        right: 46px;
+        top: 54px;
+    }
+    84% {
+        width: 55px;
+        right: 0px;
+        top: 35px;
+    }
+    100% {
+        width: 47px;
+        right: 8px;
+        top: 38px;
+    }
+}
+
+/* Main Attendance Card */
+.attendance-card {
+    border: none;
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-2xl);
+    overflow: hidden;
+    background: var(--white);
+}
+
+.attendance-card .card-header {
+    background: var(--bg-gradient);
+    border: none;
+    padding: var(--space-xl);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+.header-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--white);
+    backdrop-filter: blur(10px);
+}
+
+.header-text h4 {
+    color: var(--white);
+    margin-bottom: var(--space-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+.header-text p {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* QR Display Section */
+.qr-display-section {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+}
+
+.qr-visual {
+    display: inline-block;
+    position: relative;
+}
+
+.qr-scanner-frame {
+    width: 150px;
+    height: 150px;
+    border: 3px solid var(--success);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: var(--gray-50);
+    margin: 0 auto var(--space-lg);
+    overflow: hidden;
+}
+
+.scanner-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--success), transparent);
+    animation: scanner-sweep 2s ease-in-out infinite;
+}
+
+@keyframes scanner-sweep {
+    0% {
+        top: 0;
+        opacity: 1;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        top: calc(100% - 2px);
+        opacity: 0;
+    }
+}
+
+.qr-icon {
+    font-size: 3rem;
+    color: var(--success);
+    z-index: 1;
+}
+
+.scan-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    justify-content: center;
+}
+
+.status-indicator {
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    font-size: 0.875rem;
+}
+
+.status-indicator.success {
+    background: var(--success);
+    animation: pulse 2s infinite;
+}
+
+.status-text {
+    font-weight: var(--font-weight-medium);
+    color: var(--success);
+}
+
+/* Course Info Card */
+.course-info-card {
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.course-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.course-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--bg-gradient);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+}
+
+.course-name {
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-xs);
+    color: var(--gray-800);
+}
+
+.course-code {
+    color: var(--secondary);
+    font-weight: var(--font-weight-medium);
+    font-size: 0.875rem;
+}
+
+/* Session Details Grid */
+.session-details-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-md);
+    margin-bottom: var(--space-xl);
+}
+
+.detail-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md);
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+}
+
+.detail-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.detail-icon {
+    width: 32px;
+    height: 32px;
+    background: var(--bg-gradient-secondary);
+    color: var(--white);
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.875rem;
+    flex-shrink: 0;
+}
+
+.detail-label {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    font-weight: var(--font-weight-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.detail-value {
+    font-weight: var(--font-weight-medium);
+    color: var(--gray-800);
+    margin-top: 2px;
+}
+
+/* Student Card */
+.student-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    background: linear-gradient(135deg, var(--white) 0%, var(--gray-50) 100%);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.student-avatar {
+    font-size: 3rem;
+    color: var(--secondary);
+}
+
+.student-name {
+    font-size: 1.125rem;
+    font-weight: var(--font-weight-bold);
+    color: var(--gray-800);
+    margin-bottom: var(--space-xs);
+}
+
+.student-id {
+    color: var(--gray-600);
+    margin-bottom: var(--space-sm);
+}
+
+.verification-status {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--success);
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+}
+
+/* Security Notice */
+.security-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-md);
+    background: linear-gradient(135deg, rgba(0, 200, 150, 0.1) 0%, rgba(76, 205, 196, 0.1) 100%);
+    border: 1px solid rgba(0, 200, 150, 0.2);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-xl);
+}
+
+.security-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--success);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.125rem;
+    flex-shrink: 0;
+}
+
+.security-text strong {
+    color: var(--success);
+    display: block;
+    margin-bottom: var(--space-xs);
+}
+
+.security-text p {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    margin-bottom: 0;
+    line-height: 1.5;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.btn-confirm {
+    background: var(--bg-gradient);
+    border: none;
+    color: var(--white);
+    padding: var(--space-lg) var(--space-xl);
+    border-radius: var(--radius-lg);
+    font-weight: var(--font-weight-semibold);
+    font-size: 1.125rem;
+    transition: all var(--transition-fast);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-confirm:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+}
+
+.btn-confirm:active {
+    transform: translateY(0);
+}
+
+.btn-secondary {
+    background: var(--gray-100);
+    border: 1px solid var(--gray-300);
+    color: var(--gray-700);
+    padding: var(--space-md) var(--space-lg);
+    border-radius: var(--radius-lg);
+    font-weight: var(--font-weight-medium);
+    transition: all var(--transition-fast);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+
+.btn-secondary:hover {
+    background: var(--gray-200);
+    text-decoration: none;
+    color: var(--gray-800);
+}
+
+.btn-content,
+.btn-loading {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    justify-content: center;
+}
+
+.spinner {
+    width: 18px;
+    height: 18px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top: 2px solid var(--white);
+    border-radius: var(--radius-full);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Instructions Card */
+.instructions-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+}
+
+.instructions-card h6 {
+    margin-bottom: var(--space-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.instruction-steps {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.875rem;
+}
+
+.step-number {
+    width: 24px;
+    height: 24px;
+    background: var(--secondary);
+    color: var(--white);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .attendance-marking-container {
+        padding: var(--space-md) var(--space-sm);
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--space-md);
+    }
+    
+    .session-details-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .student-card {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .security-notice {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .qr-scanner-frame {
+        width: 120px;
+        height: 120px;
+    }
+}
+</style>
+
+<script>
+// Attendance marking functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('attendanceForm');
+    const confirmBtn = document.getElementById('confirmBtn');
+    const btnContent = confirmBtn.querySelector('.btn-content');
+    const btnLoading = confirmBtn.querySelector('.btn-loading');
+    const successAnimation = document.getElementById('successAnimation');
+    
+    form.addEventListener('submit', function(e) {
+        // Show loading state
+        btnContent.style.display = 'none';
+        btnLoading.style.display = 'flex';
+        confirmBtn.disabled = true;
+        
+        // In a real implementation, you might want to prevent default
+        // and handle the submission via AJAX for better UX
+        
+        // For demonstration, show success animation after a delay
+        setTimeout(() => {
+            // In real implementation, this would be triggered by successful response
+            showSuccessAnimation();
+        }, 1500);
+    });
+    
+    function showSuccessAnimation() {
+        successAnimation.style.display = 'flex';
+        successAnimation.style.animation = 'fadeIn 0.5s ease-out';
+        
+        // Auto redirect after animation
+        setTimeout(() => {
+            // In real implementation, redirect to success page or dashboard
+            // window.location.href = '{% url "attendance:student_dashboard" %}';
+        }, 3000);
+    }
+    
+    // Add scanner animation effect
+    const scannerFrame = document.querySelector('.qr-scanner-frame');
+    if (scannerFrame) {
+        // Simulate scanner activation
+        setTimeout(() => {
+            scannerFrame.classList.add('active');
+        }, 500);
+    }
+});
+
+// Add CSS animation for fade in
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    .qr-scanner-frame.active {
+        border-color: var(--success);
+        box-shadow: 0 0 20px rgba(0, 200, 150, 0.3);
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

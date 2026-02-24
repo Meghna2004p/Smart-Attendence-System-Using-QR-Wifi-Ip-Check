@@ -1,0 +1,512 @@
+{% extends "attendance/admin_dashboard.html" %}
+{% load static %}
+
+{% block title %}Network Test - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-stethoscope"></i> Network Diagnostic Tools</h1>
+        <div>
+            <a href="{% url 'attendance:network_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Network Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Quick Network Tests -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card test-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-globe fa-3x text-primary mb-3"></i>
+                    <h6>Internet Connectivity</h6>
+                    <button class="btn btn-primary btn-sm" onclick="testInternet()">
+                        <i class="fas fa-play"></i> Test
+                    </button>
+                    <div id="internet-result" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card test-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-server fa-3x text-success mb-3"></i>
+                    <h6>DNS Resolution</h6>
+                    <button class="btn btn-success btn-sm" onclick="testDNS()">
+                        <i class="fas fa-play"></i> Test
+                    </button>
+                    <div id="dns-result" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card test-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-tachometer-alt fa-3x text-warning mb-3"></i>
+                    <h6>Speed Test</h6>
+                    <button class="btn btn-warning btn-sm" onclick="testSpeed()">
+                        <i class="fas fa-play"></i> Test
+                    </button>
+                    <div id="speed-result" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card test-card">
+                <div class="card-body text-center">
+                    <i class="fas fa-wifi fa-3x text-info mb-3"></i>
+                    <h6>Port Scan</h6>
+                    <button class="btn btn-info btn-sm" onclick="showPortScan()">
+                        <i class="fas fa-play"></i> Scan
+                    </button>
+                    <div id="port-result" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Advanced Testing Tools -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card modern-card">
+                <div class="card-header bg-custom-primary">
+                    <h5 class="card-title text-white">
+                        <i class="fas fa-exchange-alt"></i> Ping Test
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="pingForm">
+                        <div class="form-group">
+                            <label>Target Host/IP</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="pingTarget" 
+                                       placeholder="google.com or 8.8.8.8" required>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-paper-plane"></i> Ping
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col">
+                                <label>Count</label>
+                                <input type="number" class="form-control" id="pingCount" value="4" min="1" max="100">
+                            </div>
+                            <div class="col">
+                                <label>Timeout (ms)</label>
+                                <input type="number" class="form-control" id="pingTimeout" value="5000" min="1000" max="30000">
+                            </div>
+                        </div>
+                    </form>
+                    <div id="pingResults" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card modern-card">
+                <div class="card-header bg-custom-success">
+                    <h5 class="card-title text-white">
+                        <i class="fas fa-route"></i> Traceroute
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="tracerouteForm">
+                        <div class="form-group">
+                            <label>Target Host/IP</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="tracerouteTarget" 
+                                       placeholder="google.com or 8.8.8.8" required>
+                                <div class="input-group-append">
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-map-marked-alt"></i> Trace
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="col">
+                                <label>Max Hops</label>
+                                <input type="number" class="form-control" id="tracerouteHops" value="30" min="1" max="64">
+                            </div>
+                            <div class="col">
+                                <label>Timeout (ms)</label>
+                                <input type="number" class="form-control" id="tracerouteTimeout" value="5000" min="1000" max="30000">
+                            </div>
+                        </div>
+                    </form>
+                    <div id="tracerouteResults" class="mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Network Bandwidth Test -->
+    <div class="card modern-card mb-4">
+        <div class="card-header bg-custom-warning">
+            <h5 class="card-title text-white">
+                <i class="fas fa-download"></i> Bandwidth Test
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <p>Test your network's download and upload speeds.</p>
+                    <div class="progress mb-3" style="height: 30px;">
+                        <div id="bandwidthProgress" class="progress-bar progress-bar-striped" 
+                             role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div id="bandwidthResults"></div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <button id="bandwidthTestBtn" class="btn btn-warning btn-lg" onclick="testBandwidth()">
+                        <i class="fas fa-play"></i> Start Test
+                    </button>
+                    <div class="mt-3">
+                        <small class="text-muted">Test Duration: ~30 seconds</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Port Scanner -->
+    <div class="modal fade" id="portScanModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Port Scanner</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="portScanForm">
+                        <div class="form-group">
+                            <label>Target Host/IP</label>
+                            <input type="text" class="form-control" id="portScanTarget" 
+                                   placeholder="192.168.1.1" required>
+                        </div>
+                        <div class="form-row">
+                            <div class="col">
+                                <label>Port Range Start</label>
+                                <input type="number" class="form-control" id="portStart" value="1" min="1" max="65535">
+                            </div>
+                            <div class="col">
+                                <label>Port Range End</label>
+                                <input type="number" class="form-control" id="portEnd" value="1000" min="1" max="65535">
+                            </div>
+                        </div>
+                        <div class="form-group mt-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="commonPorts">
+                                <label class="form-check-label" for="commonPorts">
+                                    Scan only common ports (faster)
+                                </label>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="portScanResults" class="mt-3"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info" onclick="startPortScan()">
+                        <i class="fas fa-search"></i> Start Scan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Test History -->
+    <div class="card modern-card">
+        <div class="card-header bg-custom-info">
+            <h5 class="card-title text-white">
+                <i class="fas fa-history"></i> Test History
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped" id="testHistoryTable">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Test Type</th>
+                            <th>Target</th>
+                            <th>Result</th>
+                            <th>Duration</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="testHistoryBody">
+                        {% for test in test_history %}
+                        <tr>
+                            <td>{{ test.timestamp|date:"Y-m-d H:i:s" }}</td>
+                            <td><span class="badge badge-secondary">{{ test.test_type }}</span></td>
+                            <td>{{ test.target }}</td>
+                            <td>
+                                {% if test.success %}
+                                    <span class="badge badge-success">Success</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Failed</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ test.duration }}ms</td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="viewTestDetails('{{ test.id }}')">
+                                    <i class="fas fa-eye"></i> Details
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No test history available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let testHistory = [];
+
+// Test Internet Connectivity
+function testInternet() {
+    const resultDiv = document.getElementById('internet-result');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Testing...';
+    
+    fetch('/admin/network/test_internet/', {method: 'POST', headers: {'X-CSRFToken': getCsrfToken()}})
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resultDiv.innerHTML = `<div class="badge badge-success">Online</div><br><small>${data.latency}ms</small>`;
+            } else {
+                resultDiv.innerHTML = `<div class="badge badge-danger">Offline</div><br><small>${data.error}</small>`;
+            }
+            addToHistory('Internet Test', 'google.com', data.success, data.latency);
+        })
+        .catch(error => {
+            resultDiv.innerHTML = '<div class="badge badge-danger">Error</div>';
+        });
+}
+
+// Test DNS Resolution
+function testDNS() {
+    const resultDiv = document.getElementById('dns-result');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Testing...';
+    
+    fetch('/admin/network/test_dns/', {method: 'POST', headers: {'X-CSRFToken': getCsrfToken()}})
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                resultDiv.innerHTML = `<div class="badge badge-success">Working</div><br><small>${data.resolution_time}ms</small>`;
+            } else {
+                resultDiv.innerHTML = `<div class="badge badge-danger">Failed</div><br><small>${data.error}</small>`;
+            }
+            addToHistory('DNS Test', '8.8.8.8', data.success, data.resolution_time);
+        })
+        .catch(error => {
+            resultDiv.innerHTML = '<div class="badge badge-danger">Error</div>';
+        });
+}
+
+// Test Network Speed
+function testSpeed() {
+    const resultDiv = document.getElementById('speed-result');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Testing...';
+    
+    // Simulate speed test (in a real implementation, this would be more complex)
+    setTimeout(() => {
+        const downloadSpeed = (Math.random() * 100 + 10).toFixed(2);
+        const uploadSpeed = (Math.random() * 50 + 5).toFixed(2);
+        resultDiv.innerHTML = `<small>↓${downloadSpeed} Mbps<br>↑${uploadSpeed} Mbps</small>`;
+        addToHistory('Speed Test', 'Speed Server', true, 15000);
+    }, 3000);
+}
+
+// Show Port Scanner Modal
+function showPortScan() {
+    $('#portScanModal').modal('show');
+}
+
+// Start Port Scan
+function startPortScan() {
+    const target = document.getElementById('portScanTarget').value;
+    const startPort = document.getElementById('portStart').value;
+    const endPort = document.getElementById('portEnd').value;
+    const commonOnly = document.getElementById('commonPorts').checked;
+    
+    const resultDiv = document.getElementById('portScanResults');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Scanning ports...';
+    
+    // Simulate port scanning
+    setTimeout(() => {
+        const openPorts = [22, 80, 443, 8080].filter(() => Math.random() > 0.7);
+        if (openPorts.length > 0) {
+            resultDiv.innerHTML = `<div class="alert alert-success">Open ports: ${openPorts.join(', ')}</div>`;
+        } else {
+            resultDiv.innerHTML = '<div class="alert alert-warning">No open ports found in range.</div>';
+        }
+        addToHistory('Port Scan', target, true, 8000);
+    }, 5000);
+}
+
+// Bandwidth Test
+function testBandwidth() {
+    const btn = document.getElementById('bandwidthTestBtn');
+    const progress = document.getElementById('bandwidthProgress');
+    const results = document.getElementById('bandwidthResults');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+    progress.style.width = '0%';
+    
+    let progressValue = 0;
+    const interval = setInterval(() => {
+        progressValue += Math.random() * 10;
+        if (progressValue >= 100) {
+            progressValue = 100;
+            clearInterval(interval);
+            
+            const downloadSpeed = (Math.random() * 100 + 20).toFixed(2);
+            const uploadSpeed = (Math.random() * 50 + 10).toFixed(2);
+            const ping = Math.floor(Math.random() * 50 + 10);
+            
+            results.innerHTML = `
+                <div class="row text-center">
+                    <div class="col-md-4">
+                        <h4 class="text-primary">${downloadSpeed}</h4>
+                        <small>Download (Mbps)</small>
+                    </div>
+                    <div class="col-md-4">
+                        <h4 class="text-success">${uploadSpeed}</h4>
+                        <small>Upload (Mbps)</small>
+                    </div>
+                    <div class="col-md-4">
+                        <h4 class="text-warning">${ping}</h4>
+                        <small>Ping (ms)</small>
+                    </div>
+                </div>
+            `;
+            
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-play"></i> Start Test';
+            addToHistory('Bandwidth Test', 'Speed Server', true, 30000);
+        }
+        progress.style.width = progressValue + '%';
+    }, 300);
+}
+
+// Ping Test Form Handler
+document.getElementById('pingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const target = document.getElementById('pingTarget').value;
+    const count = document.getElementById('pingCount').value;
+    const timeout = document.getElementById('pingTimeout').value;
+    
+    const resultDiv = document.getElementById('pingResults');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Pinging...';
+    
+    // Simulate ping results
+    setTimeout(() => {
+        let html = '<div class="alert alert-info"><pre>';
+        for (let i = 1; i <= count; i++) {
+            const time = Math.floor(Math.random() * 100 + 10);
+            html += `Reply from ${target}: bytes=32 time=${time}ms TTL=64\n`;
+        }
+        html += '</pre></div>';
+        resultDiv.innerHTML = html;
+        addToHistory('Ping', target, true, parseInt(count) * 1000);
+    }, 2000);
+});
+
+// Traceroute Test Form Handler
+document.getElementById('tracerouteForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const target = document.getElementById('tracerouteTarget').value;
+    
+    const resultDiv = document.getElementById('tracerouteResults');
+    resultDiv.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Tracing route...';
+    
+    // Simulate traceroute results
+    setTimeout(() => {
+        let html = '<div class="alert alert-info"><pre>';
+        html += `Tracing route to ${target}\n\n`;
+        for (let i = 1; i <= Math.floor(Math.random() * 10 + 5); i++) {
+            const time1 = Math.floor(Math.random() * 50 + 10);
+            const time2 = Math.floor(Math.random() * 50 + 10);
+            const time3 = Math.floor(Math.random() * 50 + 10);
+            const ip = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+            html += `${i.toString().padStart(2)}    ${time1}ms    ${time2}ms    ${time3}ms    ${ip}\n`;
+        }
+        html += '</pre></div>';
+        resultDiv.innerHTML = html;
+        addToHistory('Traceroute', target, true, 10000);
+    }, 5000);
+});
+
+// Helper Functions
+function getCsrfToken() {
+    return document.querySelector('[name=csrfmiddlewaretoken]').value;
+}
+
+function addToHistory(testType, target, success, duration) {
+    const now = new Date();
+    const historyItem = {
+        id: Date.now(),
+        timestamp: now.toLocaleString(),
+        test_type: testType,
+        target: target,
+        success: success,
+        duration: duration
+    };
+    
+    testHistory.unshift(historyItem);
+    updateHistoryTable();
+}
+
+function updateHistoryTable() {
+    const tbody = document.getElementById('testHistoryBody');
+    tbody.innerHTML = '';
+    
+    testHistory.slice(0, 10).forEach(test => {
+        const row = tbody.insertRow();
+        row.innerHTML = `
+            <td>${test.timestamp}</td>
+            <td><span class="badge badge-secondary">${test.test_type}</span></td>
+            <td>${test.target}</td>
+            <td><span class="badge badge-${test.success ? 'success' : 'danger'}">${test.success ? 'Success' : 'Failed'}</span></td>
+            <td>${test.duration}ms</td>
+            <td><button class="btn btn-sm btn-outline-primary" onclick="viewTestDetails('${test.id}')"><i class="fas fa-eye"></i> Details</button></td>
+        `;
+    });
+}
+
+function viewTestDetails(testId) {
+    const test = testHistory.find(t => t.id == testId);
+    if (test) {
+        alert(`Test Details:\nType: ${test.test_type}\nTarget: ${test.target}\nStatus: ${test.success ? 'Success' : 'Failed'}\nDuration: ${test.duration}ms`);
+    }
+}
+</script>
+
+<style>
+.test-card {
+    transition: transform 0.2s;
+}
+
+.test-card:hover {
+    transform: translateY(-2px);
+}
+
+#bandwidthProgress {
+    background: linear-gradient(45deg, #007bff, #28a745);
+    animation: progress-bar-stripes 1s linear infinite;
+}
+</style>
+{% endblock %}

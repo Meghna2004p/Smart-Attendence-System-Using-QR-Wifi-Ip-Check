@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ session.title }} - Smart Attendance System{% endblock %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="text-custom-primary slide-in">
+                    <i class="bi bi-qr-code-scan"></i>
+                    {{ session.title }}
+                </h2>
+                <p class="text-muted">
+                    <span class="text-custom-secondary">{{ session.course.code }}</span> - {{ session.course.name }}
+                </p>
+            </div>
+            <div>
+                {% if session.is_active %}
+                    <span class="badge bg-success fs-6 live-indicator">
+                        <i class="bi bi-broadcast"></i> LIVE
+                    </span>
+                {% else %}
+                    <span class="badge bg-secondary fs-6">
+                        <i class="bi bi-stop-circle"></i> ENDED
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Session Info -->
+    <div class="col-md-4 mb-4">
+        <div class="card slide-in">
+            <div class="card-header bg-custom-primary text-white">
+                <h5><i class="bi bi-info-circle"></i> Session Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Date:</strong> {{ session.start_time|date:"F d, Y" }}</p>
+                <p><strong>Time:</strong> {{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</p>
+                <p><strong>Location:</strong> {{ session.location|default:"Not specified" }}</p>
+                <p><strong>Status:</strong> 
+                    {% if session.is_active %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ session.get_status_display }}</span>
+                    {% endif %}
+                </p>
+                
+                <hr>
+                
+                <!-- Attendance Stats -->
+                <div class="text-center">
+                    <h3 class="text-custom-secondary">{{ attendance_records|length }} / {{ session.get_enrolled_students_count }}</h3>
+                    <p class="text-muted">Students Present</p>
+                    {% if session.get_enrolled_students_count > 0 %}
+                        <div class="progress mb-2">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {% widthratio attendance_records|length session.get_enrolled_students_count 100 %}%"
+                                 aria-valuenow="{% widthratio attendance_records|length session.get_enrolled_students_count 100 %}" 
+                                 aria-valuemin="0" aria-valuemax="100">
+                                {% widthratio attendance_records|length session.get_enrolled_students_count 100 %}%
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="d-grid gap-2">
+                    <a href="{% url 'attendance:export_session_pdf' session.id %}" class="btn btn-outline-primary">
+                        <i class="bi bi-file-earmark-pdf"></i> Export PDF
+                    </a>
+                    <a href="{% url 'attendance:teacher_dashboard' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Code -->
+    <div class="col-md-8 mb-4">
+        <div class="card slide-in">
+            <div class="card-header bg-custom-secondary text-white d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-qr-code"></i> QR Code</h5>
+                <button class="btn btn-sm btn-outline-primary" onclick="refreshQR()">
+                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                </button>
+            </div>
+            <div class="card-body">
+                {% if session.is_active %}
+                    <div class="qr-container slide-in" id="qr-container">
+                        <img src="data:image/png;base64,{{ qr_image }}" alt="Attendance QR Code" class="img-fluid">
+                        <p class="mt-3"><strong>Scan this QR code to mark attendance</strong></p>
+                        <p class="text-muted small">QR code expires every 5 minutes for security</p>
+                    </div>
+                    
+                    <div class="alert alert-info mt-3">
+                        <h6><i class="bi bi-shield-check"></i> Security Features:</h6>
+                        <ul class="mb-0">
+                            <li>QR codes refresh automatically every 5 minutes</li>
+                            <li>Campus WiFi IP verification required</li>
+                            <li>One-time scan per student per session</li>
+                            <li>Real-time attendance logging</li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        This session has ended. QR code is no longer active.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Live Attendance List -->
+<div class="row">
+    <div class="col-12">
+        <div class="card slide-in">
+            <div class="card-header bg-custom-dark text-white d-flex justify-content-between align-items-center">
+                <h5><i class="bi bi-people"></i> Live Attendance</h5>
+                <small class="text-light" id="last-update">Last updated: just now</small>
+            </div>
+            <div class="card-body">
+                <div id="attendance-list">
+                    {% if attendance_records %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Time Marked</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="attendance-tbody">
+                                    {% for record in attendance_records %}
+                                        <tr>
+                                            <td>{{ record.student.student_id|default:"N/A" }}</td>
+                                            <td>{{ record.student.get_full_name|default:record.student.username }}</td>
+                                            <td>{{ record.marked_at|time:"H:i:s" }}</td>
+                                            <td>
+                                                {% if record.is_on_time %}
+                                                    <span class="badge bg-success">On Time</span>
+                                                {% else %}
+                                                    <span class="badge bg-warning">Late</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info" id="no-attendance">
+                            <i class="bi bi-info-circle"></i>
+                            No students have marked attendance yet. Share the QR code with your students.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let updateInterval;
+    
+    function refreshQR() {
+        fetch('{% url "attendance:refresh_qr" session.id %}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.qr_image) {
+                    document.querySelector('#qr-container img').src = 'data:image/png;base64,' + data.qr_image;
+                }
+            })
+            .catch(error => console.error('Error refreshing QR:', error));
+    }
+    
+    function updateAttendanceList() {
+        fetch('{% url "attendance:live_attendance_updates" session.id %}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.records && data.records.length > 0) {
+                    // Hide "no attendance" message
+                    const noAttendanceMsg = document.getElementById('no-attendance');
+                    if (noAttendanceMsg) {
+                        noAttendanceMsg.style.display = 'none';
+                    }
+                    
+                    // Update table
+                    const tbody = document.getElementById('attendance-tbody');
+                    if (!tbody) {
+                        // Create table if it doesn't exist
+                        const listDiv = document.getElementById('attendance-list');
+                        listDiv.innerHTML = `
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Student ID</th>
+                                            <th>Name</th>
+                                            <th>Time Marked</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendance-tbody"></tbody>
+                                </table>
+                            </div>
+                        `;
+                    }
+                    
+                    // Update tbody
+                    const newTbody = document.getElementById('attendance-tbody');
+                    newTbody.innerHTML = '';
+                    
+                    data.records.forEach(record => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${record.student_id}</td>
+                            <td>${record.student_name}</td>
+                            <td>${record.marked_at}</td>
+                            <td>
+                                <span class="badge ${record.is_on_time ? 'bg-success' : 'bg-warning'}">
+                                    ${record.is_on_time ? 'On Time' : 'Late'}
+                                </span>
+                            </td>
+                        `;
+                        newTbody.appendChild(row);
+                    });
+                }
+                
+                // Update timestamp
+                document.getElementById('last-update').textContent = 'Last updated: ' + new Date().toLocaleTimeString();
+                
+                // Stop updates if session is no longer active
+                if (!data.session_active && updateInterval) {
+                    clearInterval(updateInterval);
+                    updateInterval = null;
+                }
+            })
+            .catch(error => console.error('Error updating attendance:', error));
+    }
+    
+    // Start live updates if session is active
+    {% if session.is_active %}
+        updateInterval = setInterval(updateAttendanceList, 5000); // Update every 5 seconds
+        
+        // Auto-refresh QR code every 4 minutes (before it expires)
+        setInterval(refreshQR, 4 * 60 * 1000);
+    {% endif %}
+    
+    // Cleanup on page unload
+    window.addEventListener('beforeunload', function() {
+        if (updateInterval) {
+            clearInterval(updateInterval);
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,876 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Session - Smart Attendance System{% endblock %}
+{% block page_title %}Create New Session{% endblock %}
+
+{% block content %}
+<div class="create-session-container">
+    {% if courses %}
+    <!-- Progress Steps -->
+    <div class="progress-steps slide-in">
+        <div class="step active" data-step="1">
+            <div class="step-number">1</div>
+            <div class="step-label">Course Selection</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="2">
+            <div class="step-number">2</div>
+            <div class="step-label">Session Details</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="3">
+            <div class="step-number">3</div>
+            <div class="step-label">Configuration</div>
+        </div>
+        <div class="step-connector"></div>
+        <div class="step" data-step="4">
+            <div class="step-number">4</div>
+            <div class="step-label">Review & Launch</div>
+        </div>
+    </div>
+
+    <!-- Main Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-xl-8 col-lg-10">
+            <div class="card modern-card session-form-card slide-in">
+                <div class="card-header">
+                    <div class="header-content">
+                        <div class="header-icon">
+                            <i class="bi bi-plus-circle"></i>
+                        </div>
+                        <div class="header-text">
+                            <h4 class="card-title">Create New Attendance Session</h4>
+                            <p class="card-subtitle">Set up your attendance tracking session with QR code generation</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="sessionForm" class="session-form">
+                        {% csrf_token %}
+                        
+                        <!-- Step 1: Course Selection -->
+                        <div class="form-step active" id="step1">
+                            <div class="step-header">
+                                <h5><i class="bi bi-book text-primary"></i> Step 1: Select Course</h5>
+                                <p class="text-muted">Choose the course for this attendance session</p>
+                            </div>
+                            
+                            <div class="course-selection">
+                                {% for course in courses %}
+                                <div class="course-option" data-course-id="{{ course.id }}">
+                                    <div class="course-card">
+                                        <div class="course-icon">
+                                            <i class="bi bi-journal-text"></i>
+                                        </div>
+                                        <div class="course-details">
+                                            <h6 class="course-code">{{ course.code }}</h6>
+                                            <div class="course-name">{{ course.name }}</div>
+                                            <div class="course-meta">
+                                                <span class="student-count">{{ course.enrollment_set.count }} students enrolled</span>
+                                            </div>
+                                        </div>
+                                        <div class="selection-indicator">
+                                            <i class="bi bi-check-circle"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" id="course" name="course" required>
+                        </div>
+                        
+                        <!-- Step 2: Session Details -->
+                        <div class="form-step" id="step2">
+                            <div class="step-header">
+                                <h5><i class="bi bi-pencil text-primary"></i> Step 2: Session Details</h5>
+                                <p class="text-muted">Provide details about your session</p>
+                            </div>
+                            
+                            <div class="row g-4">
+                                <div class="col-12">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control form-control-lg" id="title" name="title" 
+                                               placeholder="Session Title" required>
+                                        <label for="title"><i class="bi bi-tag me-2"></i>Session Title</label>
+                                    </div>
+                                    <div class="form-text mt-2">
+                                        <i class="bi bi-lightbulb text-warning"></i>
+                                        Examples: "Lecture 5: Database Fundamentals", "Lab Session: Python Basics", "Final Exam"
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <input type="text" class="form-control" id="location" name="location" 
+                                               placeholder="Location">
+                                        <label for="location"><i class="bi bi-geo-alt me-2"></i>Location (Optional)</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="form-floating">
+                                        <select class="form-select" id="duration" name="duration">
+                                            <option value="30">30 minutes</option>
+                                            <option value="45">45 minutes</option>
+                                            <option value="60" selected>1 hour</option>
+                                            <option value="90">1.5 hours</option>
+                                            <option value="120">2 hours</option>
+                                            <option value="180">3 hours</option>
+                                        </select>
+                                        <label for="duration"><i class="bi bi-clock me-2"></i>Duration</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3: Configuration -->
+                        <div class="form-step" id="step3">
+                            <div class="step-header">
+                                <h5><i class="bi bi-gear text-primary"></i> Step 3: Session Configuration</h5>
+                                <p class="text-muted">Configure attendance settings</p>
+                            </div>
+                            
+                            <div class="configuration-options">
+                                <div class="config-card">
+                                    <div class="config-header">
+                                        <i class="bi bi-shield-check text-success"></i>
+                                        <h6>Security Settings</h6>
+                                    </div>
+                                    <div class="config-content">
+                                        <div class="security-feature">
+                                            <i class="bi bi-check-circle text-success"></i>
+                                            <span>Campus WiFi IP validation enabled</span>
+                                        </div>
+                                        <div class="security-feature">
+                                            <i class="bi bi-check-circle text-success"></i>
+                                            <span>One-time QR code generation</span>
+                                        </div>
+                                        <div class="security-feature">
+                                            <i class="bi bi-check-circle text-success"></i>
+                                            <span>Anti-proxy attendance protection</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="config-card">
+                                    <div class="config-header">
+                                        <i class="bi bi-qr-code text-primary"></i>
+                                        <h6>QR Code Settings</h6>
+                                    </div>
+                                    <div class="config-content">
+                                        <div class="qr-preview">
+                                            <div class="qr-placeholder">
+                                                <i class="bi bi-qr-code"></i>
+                                                <span>QR Code will be generated upon session creation</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4: Review & Launch -->
+                        <div class="form-step" id="step4">
+                            <div class="step-header">
+                                <h5><i class="bi bi-check-square text-primary"></i> Step 4: Review & Launch</h5>
+                                <p class="text-muted">Review your session details before launching</p>
+                            </div>
+                            
+                            <div class="review-summary">
+                                <div class="summary-card">
+                                    <h6><i class="bi bi-info-circle text-info"></i> Session Summary</h6>
+                                    <div class="summary-grid">
+                                        <div class="summary-item">
+                                            <span class="label">Course:</span>
+                                            <span class="value" id="review-course">-</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <span class="label">Title:</span>
+                                            <span class="value" id="review-title">-</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <span class="label">Location:</span>
+                                            <span class="value" id="review-location">-</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <span class="label">Duration:</span>
+                                            <span class="value" id="review-duration">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="launch-checklist">
+                                    <h6><i class="bi bi-list-check text-success"></i> What happens when you launch?</h6>
+                                    <div class="checklist-items">
+                                        <div class="checklist-item">
+                                            <i class="bi bi-1-circle text-primary"></i>
+                                            <span>Unique QR code will be generated instantly</span>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <i class="bi bi-2-circle text-primary"></i>
+                                            <span>Students can scan to mark attendance</span>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <i class="bi bi-3-circle text-primary"></i>
+                                            <span>Real-time attendance monitoring begins</span>
+                                        </div>
+                                        <div class="checklist-item">
+                                            <i class="bi bi-4-circle text-primary"></i>
+                                            <span>Session expires automatically after set duration</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Form Navigation -->
+                        <div class="form-navigation">
+                            <button type="button" class="btn btn-outline-secondary" id="prevBtn" onclick="changeStep(-1)" style="display: none;">
+                                <i class="bi bi-arrow-left"></i> Previous
+                            </button>
+                            <div class="nav-spacer"></div>
+                            <a href="{% url 'attendance:teacher_dashboard' %}" class="btn btn-outline-danger" id="cancelBtn">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="button" class="btn btn-primary" id="nextBtn" onclick="changeStep(1)">
+                                Next <i class="bi bi-arrow-right"></i>
+                            </button>
+                            <button type="submit" class="btn btn-success" id="submitBtn" style="display: none;">
+                                <i class="bi bi-rocket"></i> Launch Session
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% else %}
+    <!-- No Courses Available -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card modern-card slide-in">
+                <div class="card-body text-center py-5">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="bi bi-journal-x"></i>
+                        </div>
+                        <h4>No Courses Available</h4>
+                        <p class="text-muted mb-4">You don't have any courses assigned yet. Please contact your administrator to assign courses to your account.</p>
+                        <a href="{% url 'attendance:teacher_dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-left"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+/* Create Session Specific Styles */
+.create-session-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--space-md);
+}
+
+/* Progress Steps */
+.progress-steps {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: var(--space-2xl);
+    padding: var(--space-lg);
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-sm);
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    position: relative;
+    min-width: 120px;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background: var(--gray-200);
+    color: var(--gray-500);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-bold);
+    transition: all var(--transition-fast);
+}
+
+.step.active .step-number {
+    background: var(--bg-gradient-secondary);
+    color: var(--white);
+    transform: scale(1.1);
+}
+
+.step.completed .step-number {
+    background: var(--success);
+    color: var(--white);
+}
+
+.step-label {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-medium);
+    color: var(--gray-600);
+    text-align: center;
+    transition: color var(--transition-fast);
+}
+
+.step.active .step-label {
+    color: var(--secondary);
+}
+
+.step-connector {
+    height: 2px;
+    flex: 1;
+    background: var(--gray-200);
+    margin: 0 var(--space-md);
+    position: relative;
+    overflow: hidden;
+}
+
+.step-connector.completed::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--success);
+    animation: slideInConnector 0.5s ease-out;
+}
+
+@keyframes slideInConnector {
+    from { width: 0; }
+    to { width: 100%; }
+}
+
+/* Session Form Card */
+.session-form-card {
+    border: none;
+    box-shadow: var(--shadow-xl);
+}
+
+.session-form-card .card-header {
+    background: var(--bg-gradient);
+    border: none;
+    padding: var(--space-xl);
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+}
+
+.header-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--white);
+    backdrop-filter: blur(10px);
+}
+
+.header-text .card-title {
+    color: var(--white);
+    margin-bottom: var(--space-xs);
+    font-weight: var(--font-weight-bold);
+}
+
+.header-text .card-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 0;
+}
+
+/* Form Steps */
+.form-step {
+    display: none;
+    animation: slideInStep 0.5s ease-out;
+}
+
+.form-step.active {
+    display: block;
+}
+
+@keyframes slideInStep {
+    from {
+        opacity: 0;
+        transform: translateX(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.step-header {
+    text-align: center;
+    margin-bottom: var(--space-2xl);
+}
+
+.step-header h5 {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-sm);
+}
+
+/* Course Selection */
+.course-selection {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.course-option {
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+.course-card {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-lg);
+    background: var(--gray-50);
+    border: 2px solid transparent;
+    border-radius: var(--radius-lg);
+    transition: all var(--transition-fast);
+}
+
+.course-option:hover .course-card {
+    background: var(--white);
+    border-color: var(--secondary);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+}
+
+.course-option.selected .course-card {
+    background: var(--white);
+    border-color: var(--secondary);
+    box-shadow: var(--shadow-lg);
+}
+
+.course-icon {
+    width: 50px;
+    height: 50px;
+    background: var(--bg-gradient);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.course-details {
+    flex: 1;
+}
+
+.course-code {
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-xs);
+    color: var(--gray-800);
+}
+
+.course-name {
+    color: var(--gray-600);
+    margin-bottom: var(--space-xs);
+}
+
+.course-meta {
+    font-size: 0.875rem;
+    color: var(--gray-500);
+}
+
+.selection-indicator {
+    font-size: 1.5rem;
+    color: var(--gray-300);
+    transition: all var(--transition-fast);
+}
+
+.course-option.selected .selection-indicator {
+    color: var(--success);
+    transform: scale(1.2);
+}
+
+/* Configuration Options */
+.configuration-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--space-lg);
+}
+
+.config-card {
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--gray-200);
+}
+
+.config-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-md);
+}
+
+.config-header h6 {
+    margin-bottom: 0;
+    font-weight: var(--font-weight-semibold);
+}
+
+.config-content {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.security-feature {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    font-size: 0.875rem;
+}
+
+.qr-preview {
+    text-align: center;
+}
+
+.qr-placeholder {
+    width: 120px;
+    height: 120px;
+    background: var(--white);
+    border: 2px dashed var(--gray-300);
+    border-radius: var(--radius-lg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    margin: 0 auto;
+    color: var(--gray-500);
+}
+
+.qr-placeholder i {
+    font-size: 2rem;
+}
+
+.qr-placeholder span {
+    font-size: 0.75rem;
+    text-align: center;
+    max-width: 80px;
+}
+
+/* Review Summary */
+.review-summary {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.summary-card {
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--gray-200);
+}
+
+.summary-card h6 {
+    margin-bottom: var(--space-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.summary-grid {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--gray-200);
+}
+
+.summary-item:last-child {
+    border-bottom: none;
+}
+
+.summary-item .label {
+    font-weight: var(--font-weight-medium);
+    color: var(--gray-600);
+}
+
+.summary-item .value {
+    color: var(--gray-800);
+    font-weight: var(--font-weight-medium);
+}
+
+.launch-checklist h6 {
+    margin-bottom: var(--space-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.checklist-items {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm);
+    background: var(--white);
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+}
+
+/* Form Navigation */
+.form-navigation {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding-top: var(--space-xl);
+    border-top: 1px solid var(--gray-200);
+    margin-top: var(--space-xl);
+}
+
+.nav-spacer {
+    flex: 1;
+}
+
+/* Empty State */
+.empty-state {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.empty-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--gray-100);
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: var(--gray-400);
+    margin: 0 auto var(--space-lg);
+}
+
+/* Responsive Design */
+@media (max-width: 767.98px) {
+    .progress-steps {
+        flex-wrap: wrap;
+        gap: var(--space-sm);
+    }
+    
+    .step {
+        min-width: auto;
+        flex: 1;
+    }
+    
+    .step-connector {
+        display: none;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        text-align: center;
+        gap: var(--space-md);
+    }
+    
+    .configuration-options {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-navigation {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+let selectedCourse = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize course selection
+    const courseOptions = document.querySelectorAll('.course-option');
+    courseOptions.forEach(option => {
+        option.addEventListener('click', function() {
+            // Remove previous selection
+            courseOptions.forEach(opt => opt.classList.remove('selected'));
+            // Add selection to clicked option
+            this.classList.add('selected');
+            
+            selectedCourse = {
+                id: this.dataset.courseId,
+                code: this.querySelector('.course-code').textContent,
+                name: this.querySelector('.course-name').textContent
+            };
+            
+            // Update hidden input
+            document.getElementById('course').value = selectedCourse.id;
+            updateReviewSummary();
+        });
+    });
+    
+    // Form field listeners for real-time updates
+    document.getElementById('title').addEventListener('input', updateReviewSummary);
+    document.getElementById('location').addEventListener('input', updateReviewSummary);
+    document.getElementById('duration').addEventListener('change', updateReviewSummary);
+});
+
+function changeStep(direction) {
+    const newStep = currentStep + direction;
+    
+    if (newStep < 1 || newStep > totalSteps) return;
+    
+    // Validate current step before proceeding
+    if (direction > 0 && !validateStep(currentStep)) {
+        return;
+    }
+    
+    // Hide current step
+    document.getElementById(`step${currentStep}`).classList.remove('active');
+    document.querySelector(`[data-step="${currentStep}"]`).classList.remove('active');
+    document.querySelector(`[data-step="${currentStep}"]`).classList.add('completed');
+    
+    // Update step connectors
+    if (direction > 0 && currentStep < totalSteps) {
+        const connectors = document.querySelectorAll('.step-connector');
+        if (connectors[currentStep - 1]) {
+            connectors[currentStep - 1].classList.add('completed');
+        }
+    }
+    
+    currentStep = newStep;
+    
+    // Show new step
+    document.getElementById(`step${currentStep}`).classList.add('active');
+    document.querySelector(`[data-step="${currentStep}"]`).classList.add('active');
+    
+    // Update navigation buttons
+    updateNavigationButtons();
+    
+    // Update review summary if on final step
+    if (currentStep === 4) {
+        updateReviewSummary();
+    }
+}
+
+function validateStep(step) {
+    switch(step) {
+        case 1:
+            if (!selectedCourse) {
+                showValidationError('Please select a course to continue.');
+                return false;
+            }
+            break;
+        case 2:
+            const title = document.getElementById('title').value.trim();
+            if (!title) {
+                showValidationError('Please enter a session title.');
+                return false;
+            }
+            break;
+        case 3:
+            // Configuration step - no additional validation needed
+            break;
+    }
+    return true;
+}
+
+function updateNavigationButtons() {
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Previous button
+    prevBtn.style.display = currentStep > 1 ? 'inline-flex' : 'none';
+    
+    // Next/Submit buttons
+    if (currentStep === totalSteps) {
+        nextBtn.style.display = 'none';
+        submitBtn.style.display = 'inline-flex';
+    } else {
+        nextBtn.style.display = 'inline-flex';
+        submitBtn.style.display = 'none';
+    }
+}
+
+function updateReviewSummary() {
+    if (currentStep !== 4) return;
+    
+    document.getElementById('review-course').textContent = 
+        selectedCourse ? `${selectedCourse.code} - ${selectedCourse.name}` : '-';
+    document.getElementById('review-title').textContent = 
+        document.getElementById('title').value || '-';
+    document.getElementById('review-location').textContent = 
+        document.getElementById('location').value || 'Not specified';
+    
+    const duration = document.getElementById('duration').value;
+    const durationText = duration >= 60 ? 
+        `${Math.floor(duration / 60)}h ${duration % 60 ? (duration % 60) + 'm' : ''}` : 
+        `${duration} minutes`;
+    document.getElementById('review-duration').textContent = durationText;
+}
+
+function showValidationError(message) {
+    // Create or update validation alert
+    let alert = document.querySelector('.validation-alert');
+    if (!alert) {
+        alert = document.createElement('div');
+        alert.className = 'alert alert-warning validation-alert modern-alert';
+        alert.innerHTML = `
+            <div class="alert-content">
+                <i class="bi bi-exclamation-triangle alert-icon"></i>
+                <span class="alert-message"></span>
+            </div>
+        `;
+        document.querySelector('.form-step.active').prepend(alert);
+    }
+    
+    alert.querySelector('.alert-message').textContent = message;
+    alert.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    
+    // Remove after 5 seconds
+    setTimeout(() => {
+        if (alert.parentNode) {
+            alert.remove();
+        }
+    }, 5000);
+}
+
+// Form submission
+document.getElementById('sessionForm').addEventListener('submit', function(e) {
+    // Add loading state to submit button
+    const submitBtn = document.getElementById('submitBtn');
+    const originalContent = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Creating Session...';
+    submitBtn.disabled = true;
+    
+    // Note: In real implementation, you might want to prevent the default
+    // and handle via AJAX to provide better user feedback
+});
+</script>
+{% endblock %}

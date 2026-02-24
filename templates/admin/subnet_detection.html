@@ -1,0 +1,235 @@
+{% extends "attendance/admin_dashboard.html" %}
+{% load static %}
+
+{% block title %}Subnet Detection - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><i class="fas fa-search"></i> Subnet Detection & Configuration</h1>
+        <div>
+            <a href="{% url 'attendance:network_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Network Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Network Interface Information -->
+    <div class="card modern-card mb-4">
+        <div class="card-header bg-custom-primary">
+            <h5 class="card-title text-white">
+                <i class="fas fa-network-wired"></i> Network Interfaces
+                <span class="badge badge-light ml-2">{{ current_interfaces|length }} detected</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if current_interfaces %}
+                <div class="row">
+                    {% for interface in current_interfaces %}
+                    <div class="col-md-6 mb-3">
+                        <div class="interface-card">
+                            <div class="interface-header">
+                                {% if interface.is_active %}
+                                <span class="status-badge active">Active</span>
+                                {% else %}
+                                <span class="status-badge inactive">Inactive</span>
+                                {% endif %}
+                                <h6>{{ interface.name }}</h6>
+                            </div>
+                            <div class="interface-details">
+                                {% for addr in interface.addresses %}
+                                    {% if addr.type == 'IPv4' %}
+                                    <div class="address-info">
+                                        <strong>IPv4:</strong> {{ addr.address }}/{{ addr.prefix_length }}
+                                        <br><strong>Subnet:</strong> {{ addr.subnet }}
+                                        {% if addr.is_private %}
+                                        <span class="badge badge-success">Private</span>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> No network interfaces detected.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Detected Subnets -->
+    <div class="card modern-card mb-4">
+        <div class="card-header bg-custom-success">
+            <h5 class="card-title text-white">
+                <i class="fas fa-wifi"></i> Auto-Detected Subnets
+                <span class="badge badge-light ml-2">{{ detected_subnets|length }} found</span>
+            </h5>
+        </div>
+        <div class="card-body">
+            {% if detected_subnets %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Subnet</th>
+                                <th>Interface</th>
+                                <th>Confidence</th>
+                                <th>Network Type</th>
+                                <th>Reasons</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for subnet in detected_subnets %}
+                            <tr>
+                                <td><code>{{ subnet.subnet }}</code></td>
+                                <td>{{ subnet.interface }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px; width: 100px;">
+                                        <div class="progress-bar" 
+                                             style="width: {{ subnet.confidence|floatformat:0|default:0 }}%"
+                                             {% if subnet.confidence > 0.8 %}
+                                             role="progressbar" aria-valuenow="{{ subnet.confidence|floatformat:0 }}" 
+                                             aria-valuemin="0" aria-valuemax="100">
+                                             {{ subnet.confidence|floatformat:1 }}
+                                             {% elif subnet.confidence > 0.5 %}
+                                             class="bg-warning" role="progressbar" 
+                                             aria-valuenow="{{ subnet.confidence|floatformat:0 }}" 
+                                             aria-valuemin="0" aria-valuemax="100">
+                                             {{ subnet.confidence|floatformat:1 }}
+                                             {% else %}
+                                             class="bg-danger" role="progressbar" 
+                                             aria-valuenow="{{ subnet.confidence|floatformat:0 }}" 
+                                             aria-valuemin="0" aria-valuemax="100">
+                                             {{ subnet.confidence|floatformat:1 }}
+                                             {% endif %}
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-secondary">{{ subnet.network_type|title }}</span>
+                                </td>
+                                <td>
+                                    <small>{{ subnet.reasons|join:", " }}</small>
+                                </td>
+                                <td>
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="add_manual">
+                                        <input type="hidden" name="subnet" value="{{ subnet.subnet }}">
+                                        <input type="hidden" name="name" value="Auto-detected {{ subnet.network_type|title }} ({{ subnet.subnet }})">
+                                        <button type="submit" class="btn btn-sm btn-success">
+                                            <i class="fas fa-plus"></i> Add
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-3">
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="auto_add">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Auto-Add High Confidence Subnets
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> 
+                    No subnets detected with confidence >= {{ confidence_threshold }}. 
+                    Try lowering the confidence threshold or check network connectivity.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Manual Subnet Addition -->
+    <div class="card modern-card">
+        <div class="card-header bg-custom-warning">
+            <h5 class="card-title text-white">
+                <i class="fas fa-plus-circle"></i> Add Subnet Manually
+            </h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_manual">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="subnet">Subnet (CIDR)</label>
+                            <input type="text" class="form-control" id="subnet" name="subnet" 
+                                   placeholder="192.168.1.0/24" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="name">Name</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   placeholder="Campus WiFi" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <input type="text" class="form-control" id="description" name="description" 
+                                   placeholder="Optional description">
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-plus"></i> Add Subnet
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+.interface-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 15px;
+    background: #f8f9fa;
+    height: 100%;
+}
+
+.interface-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.status-badge {
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.status-badge.active {
+    background: #28a745;
+    color: white;
+}
+
+.status-badge.inactive {
+    background: #6c757d;
+    color: white;
+}
+
+.address-info {
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+</style>
+{% endblock %}

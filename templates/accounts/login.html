@@ -1,0 +1,1156 @@
+{% extends 'base.html' %}
+
+{% block title %}Login - Smart Attendance System{% endblock %}
+
+{% block content %}
+<!-- Skip Link for Screen Readers -->
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<!-- Animated Background -->
+<div class="login-background">
+    <div class="floating-shapes">
+        <div class="shape shape-1"></div>
+        <div class="shape shape-2"></div>
+        <div class="shape shape-3"></div>
+        <div class="shape shape-4"></div>
+        <div class="shape shape-5"></div>
+    </div>
+</div>
+
+<div class="login-container">
+    <div class="container">
+        <div class="row min-vh-100 align-items-center justify-content-center">
+            <!-- Login Card -->
+            <div class="col-xl-5 col-lg-6 col-md-8 col-sm-10">
+                <main id="main-content" role="main">
+                <div class="login-card glassmorphism slide-up">
+                    <!-- Logo Section -->
+                    <div class="login-header text-center mb-4">
+                        <div class="logo-container mb-3">
+                            <div class="logo-circle">
+                                <i class="bi bi-qr-code-scan logo-icon"></i>
+                            </div>
+                            <div class="logo-glow"></div>
+                        </div>
+                        <h1 class="brand-title mb-2">Smart Attendance</h1>
+                        <p class="brand-subtitle">Secure • Intelligent • Efficient</p>
+                        <div class="brand-divider"></div>
+                    </div>
+
+                    <!-- Login Form -->
+                    <div class="login-form-wrapper">
+                        <div class="welcome-text text-center mb-4">
+                            <h2 class="welcome-title" id="welcome-title">Welcome Back!</h2>
+                            <p class="welcome-subtitle">Please sign in to your account to continue</p>
+                        </div>
+
+<form method="post" class="modern-form" role="form" aria-labelledby="welcome-title">
+                            {% csrf_token %}
+                            
+                            <!-- Error Messages -->
+                            {% if form.errors %}
+                                <div class="form-errors" role="alert" aria-live="polite">
+                                    {% for field, errors in form.errors.items %}
+                                        {% for error in errors %}
+                                            <div class="error-message">{{ error }}</div>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Username Input -->
+                            <div class="input-group-modern mb-3">
+                                <div class="input-icon">
+                                    <i class="bi bi-person" aria-hidden="true"></i>
+                                </div>
+                                <input type="text" class="form-control-modern" 
+                                       id="username" name="username"
+                                       autocomplete="username" aria-describedby="username-help" required>
+                                <label class="floating-label" for="username">Username</label>
+                                <div class="input-border"></div>
+                                <div class="input-feedback" id="username-help"></div>
+                            </div>
+                            
+                            <!-- Password Input -->
+                            <div class="input-group-modern mb-4">
+                                <div class="input-icon">
+                                    <i class="bi bi-lock" aria-hidden="true"></i>
+                                </div>
+                                <input type="password" class="form-control-modern" 
+                                       id="password" name="password"
+                                       autocomplete="current-password" aria-describedby="password-help" required>
+                                <label class="floating-label" for="password">Password</label>
+                                <div class="input-border"></div>
+                                <button type="button" class="password-toggle" onclick="togglePassword()" 
+                                        aria-label="Toggle password visibility" aria-pressed="false">
+                                    <i class="bi bi-eye" id="passwordToggleIcon" aria-hidden="true"></i>
+                                </button>
+                                <div class="input-feedback" id="password-help"></div>
+                            </div>
+                            
+                            <!-- Remember Me -->
+                            <div class="form-options mb-4">
+                                <div class="form-check-modern">
+                                    <input type="checkbox" class="form-check-input-modern" id="rememberMe" 
+                                           aria-describedby="remember-help">
+                                    <label class="form-check-label-modern" for="rememberMe">
+                                        <span class="checkmark" aria-hidden="true"></span>
+                                        Remember me
+                                    </label>
+                                    <div id="remember-help" class="sr-only">Keep me signed in on this device</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Submit Button -->
+                            <button type="submit" class="btn-modern btn-primary-modern w-100 mb-4" id="loginBtn">
+                                <span class="btn-text">Sign In</span>
+                                <div class="btn-loading" style="display: none;">
+                                    <div class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></div>
+                                    <span class="ms-2">Signing In...</span>
+                                </div>
+                                <div class="btn-ripple"></div>
+                                <i class="bi bi-arrow-right btn-icon" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Features Preview -->
+                <div class="features-preview mt-4 slide-up-delayed">
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon-wrapper">
+                                <i class="bi bi-qr-code feature-icon"></i>
+                            </div>
+                            <span class="feature-name">QR Authentication</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon-wrapper">
+                                <i class="bi bi-people feature-icon"></i>
+                            </div>
+                            <span class="feature-name">Role Management</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon-wrapper">
+                                <i class="bi bi-graph-up feature-icon"></i>
+                            </div>
+                            <span class="feature-name">Live Analytics</span>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon-wrapper">
+                                <i class="bi bi-file-earmark-pdf feature-icon"></i>
+                            </div>
+                            <span class="feature-name">PDF Reports</span>
+                        </div>
+                    </div>
+                </div>
+                </main>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Modern Login Theme Styles */
+:root {
+    --login-primary: #6366f1;
+    --login-primary-dark: #4f46e5;
+    --login-secondary: #8b5cf6;
+    --login-accent: #06b6d4;
+    --login-success: #10b981;
+    --login-error: #ff6b6b;
+    --login-bg-dark: #0f172a;
+    --login-bg-darker: #020617;
+    --login-surface: rgba(255, 255, 255, 0.08);
+    --login-surface-hover: rgba(255, 255, 255, 0.12);
+    --login-text-primary: #ffffff;
+    --login-text-secondary: #e2e8f0;
+    --login-text-muted: #94a3b8;
+    --login-border: rgba(255, 255, 255, 0.15);
+    --login-shadow: rgba(0, 0, 0, 0.25);
+}
+
+/* Background and Layout */
+.login-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, var(--login-bg-dark) 0%, var(--login-bg-darker) 100%);
+    z-index: -2;
+}
+
+.login-background::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 20% 80%, var(--login-primary) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, var(--login-secondary) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, var(--login-accent) 0%, transparent 50%);
+    opacity: 0.1;
+    z-index: -1;
+}
+
+.floating-shapes {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.shape {
+    position: absolute;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    opacity: 0.1;
+    animation: float 6s ease-in-out infinite;
+}
+
+.shape-1 { width: 80px; height: 80px; top: 10%; left: 10%; animation-delay: 0s; }
+.shape-2 { width: 120px; height: 120px; top: 70%; left: 80%; animation-delay: 2s; }
+.shape-3 { width: 60px; height: 60px; top: 40%; left: 70%; animation-delay: 4s; }
+.shape-4 { width: 100px; height: 100px; top: 80%; left: 20%; animation-delay: 1s; }
+.shape-5 { width: 40px; height: 40px; top: 20%; left: 60%; animation-delay: 3s; }
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(180deg); }
+}
+
+.login-container {
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* Glassmorphism Card */
+.glassmorphism {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
+}
+
+.login-card {
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+.login-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+}
+
+/* Logo Section */
+.logo-container {
+    position: relative;
+    display: inline-block;
+}
+
+.logo-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    box-shadow: 0 10px 30px rgba(99, 102, 241, 0.3);
+}
+
+.logo-icon {
+    font-size: 2.5rem;
+    color: white;
+}
+
+.logo-glow {
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    opacity: 0.3;
+    filter: blur(20px);
+    z-index: 1;
+    animation: pulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+    0% { transform: scale(0.8); opacity: 0.3; }
+    100% { transform: scale(1.2); opacity: 0.1; }
+}
+
+/* Typography */
+.brand-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+}
+
+/* Accessibility Styles */
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 20px;
+    background: var(--login-primary);
+    color: white;
+    padding: 12px 20px;
+    text-decoration: none;
+    border-radius: 8px;
+    font-weight: 600;
+    z-index: 9999;
+    transition: top 0.3s ease;
+}
+
+.skip-link:focus {
+    top: 20px;
+    color: white;
+    text-decoration: none;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Error Messages */
+.form-errors {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.error-message {
+    color: #ff6b6b;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+}
+
+.error-message:last-child {
+    margin-bottom: 0;
+}
+
+.brand-subtitle {
+    color: var(--login-text-secondary);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin-bottom: 0;
+}
+
+.brand-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--login-primary), var(--login-secondary));
+    margin: 1.5rem auto 0;
+    border-radius: 1px;
+}
+
+.welcome-title {
+    color: var(--login-text-primary);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+}
+
+.welcome-subtitle {
+    color: var(--login-text-secondary);
+    font-size: 0.95rem;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+/* Modern Form Inputs */
+.input-group-modern {
+    position: relative;
+    margin-bottom: 30px;
+}
+
+.input-group-modern.focused .input-icon {
+    color: var(--login-primary);
+    transform: translateY(-50%) scale(1.1);
+}
+
+.input-group-modern.focused .form-control-modern {
+    border-color: var(--login-primary);
+    background: var(--login-surface-hover);
+}
+
+.input-icon {
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--login-text-muted);
+    font-size: 1.1rem;
+    z-index: 2;
+    transition: color 0.3s ease;
+}
+
+.form-control-modern {
+    width: 100%;
+    height: 60px;
+    padding: 20px 20px 20px 52px;
+    background: var(--login-surface);
+    border: 1px solid var(--login-border);
+    border-radius: 12px;
+    color: var(--login-text-primary);
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.form-control-modern:focus {
+    outline: none;
+    border-color: var(--login-primary);
+    background: var(--login-surface-hover);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Floating label animations via class state */
+.input-group-modern .floating-label {
+    transform: translateY(0) scale(1);
+    transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.input-group-modern.active .floating-label {
+    transform: translateY(-34px) scale(0.85);
+    color: var(--login-primary);
+}
+
+/* Icon color sync with active state */
+.input-group-modern.active .input-icon,
+.input-group-modern.focused .input-icon {
+    color: var(--login-primary);
+}
+
+/* Autofill support for floating labels */
+.form-control-modern:-webkit-autofill + .floating-label {
+    transform: translateY(-34px) scale(0.85);
+    color: var(--login-primary);
+}
+
+.floating-label {
+    position: absolute;
+    left: 52px;
+    top: 20px;
+    color: var(--login-text-muted);
+    font-size: 1rem;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    transform-origin: left;
+}
+
+.input-border {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--login-primary), var(--login-secondary));
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+    border-radius: 1px;
+}
+
+.input-feedback {
+    position: absolute;
+    bottom: -22px;
+    left: 0;
+    font-size: 0.8rem;
+    color: var(--login-text-muted);
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateY(-10px);
+}
+
+.input-feedback.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.input-feedback.hint {
+    color: var(--login-text-muted);
+}
+
+.input-feedback.error {
+    color: var(--login-error);
+}
+
+.input-feedback.success {
+    color: var(--login-success);
+}
+
+.form-control-modern:focus ~ .input-border {
+    width: 100%;
+}
+
+/* Password Toggle */
+.password-toggle {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    color: var(--login-text-muted);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.password-toggle:hover {
+    color: var(--login-text-primary);
+    background: var(--login-surface);
+}
+
+/* Custom Checkbox */
+.form-check-modern {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.form-check-input-modern {
+    display: none;
+}
+
+.form-check-label-modern {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--login-text-secondary);
+    font-size: 0.95rem;
+    cursor: pointer;
+    user-select: none;
+}
+
+.checkmark {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--login-border);
+    border-radius: 4px;
+    position: relative;
+    transition: all 0.3s ease;
+    background: var(--login-surface);
+}
+
+.form-check-input-modern:checked + .form-check-label-modern .checkmark {
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    border-color: var(--login-primary);
+}
+
+.form-check-input-modern:checked + .form-check-label-modern .checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Modern Button */
+.btn-modern {
+    position: relative;
+    height: 56px;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.btn-primary-modern {
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    color: white;
+    box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
+}
+
+.btn-primary-modern:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 35px rgba(99, 102, 241, 0.4);
+}
+
+.btn-text {
+    position: relative;
+    z-index: 2;
+    transition: opacity 0.3s ease;
+}
+
+.btn-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    color: white;
+}
+
+.btn-modern.loading .btn-text,
+.btn-modern.loading .btn-icon {
+    opacity: 0;
+}
+
+.btn-icon {
+    font-size: 1.2rem;
+    transition: transform 0.3s ease;
+}
+
+.btn-modern:hover .btn-icon {
+    transform: translateX(4px);
+}
+
+.btn-ripple {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: all 0.6s ease;
+}
+
+.btn-ripple.animate {
+    animation: rippleAnimation 0.6s ease-out;
+}
+
+@keyframes rippleAnimation {
+    0% {
+        transform: scale(0);
+        opacity: 0.8;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 0;
+    }
+}
+
+.btn-modern:active .btn-ripple {
+    width: 300px;
+    height: 300px;
+}
+
+/* Security Badge */
+.security-badge {
+    background: var(--login-surface);
+    border: 1px solid var(--login-border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.security-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.security-icon {
+    font-size: 1.5rem;
+    color: var(--login-success);
+}
+
+.security-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.security-title {
+    color: var(--login-text-primary);
+    font-weight: 600;
+    font-size: 0.95rem;
+}
+
+.security-subtitle {
+    color: var(--login-text-secondary);
+    font-size: 0.85rem;
+}
+
+/* Features Preview */
+.features-preview {
+    margin-top: 32px;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.feature-card {
+    background: var(--login-surface);
+    border: 1px solid var(--login-border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    cursor: default;
+}
+
+.feature-card:hover {
+    background: var(--login-surface-hover);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.feature-icon-wrapper {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 12px;
+    box-shadow: 0 5px 15px rgba(99, 102, 241, 0.3);
+}
+
+.feature-icon {
+    font-size: 1.4rem;
+    color: white;
+}
+
+.feature-name {
+    color: var(--login-text-secondary);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Animations */
+.slide-up {
+    animation: slideUp 0.8s ease-out;
+}
+
+.slide-up-delayed {
+    animation: slideUp 0.8s ease-out 0.2s both;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Enhanced Responsive Design */
+@media (max-width: 768px) {
+    .login-container {
+        padding: 12px;
+        min-height: 100vh;
+    }
+    
+    .login-card {
+        padding: 24px 20px;
+        margin: 0 4px;
+    }
+    
+    .brand-title {
+        font-size: 1.75rem;
+    }
+    
+    .welcome-title {
+        font-size: 1.35rem;
+    }
+    
+    .form-control-modern {
+        font-size: 16px; /* Prevents zoom on iOS */
+        min-height: 56px;
+        padding: 18px 18px 18px 50px;
+    }
+    
+    .password-toggle {
+        min-width: 44px;
+        min-height: 44px;
+        right: 12px;
+    }
+    
+    .btn-modern {
+        min-height: 52px;
+        font-size: 1rem;
+    }
+    
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    .feature-card {
+        padding: 16px 12px;
+    }
+    
+    .feature-name {
+        font-size: 0.85rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .login-container {
+        padding: 8px;
+    }
+    
+    .login-card {
+        padding: 20px 16px;
+        margin: 0 2px;
+    }
+    
+    .features-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .logo-circle {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .logo-icon {
+        font-size: 1.8rem;
+    }
+    
+    .brand-title {
+        font-size: 1.6rem;
+    }
+    
+    .welcome-title {
+        font-size: 1.25rem;
+    }
+    
+    .form-control-modern {
+        padding: 16px 16px 16px 46px;
+        min-height: 52px;
+    }
+    
+    .input-icon {
+        left: 16px;
+    }
+    
+    .floating-label {
+        left: 46px;
+    }
+    
+    .feature-card {
+        padding: 14px 10px;
+        text-align: center;
+    }
+    
+    .feature-icon-wrapper {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 8px;
+    }
+    
+    .feature-icon {
+        font-size: 1.2rem;
+    }
+}
+
+/* Focus Styles for Better Accessibility */
+.form-control-modern:focus,
+.password-toggle:focus,
+.btn-modern:focus,
+.form-check-input-modern:focus + .form-check-label-modern .checkmark {
+    outline: 2px solid var(--login-primary);
+    outline-offset: 2px;
+}
+
+/* High Contrast Support */
+@media (prefers-contrast: high) {
+    :root {
+        --login-surface: rgba(255, 255, 255, 0.15);
+        --login-surface-hover: rgba(255, 255, 255, 0.25);
+        --login-border: rgba(255, 255, 255, 0.3);
+        --login-text-secondary: #ffffff;
+        --login-text-muted: #ffffff;
+    }
+    
+    .login-card {
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .form-control-modern {
+        border-width: 2px;
+    }
+    
+    .btn-modern {
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+    
+    .floating-shapes {
+        display: none;
+    }
+    
+    .logo-glow {
+        animation: none;
+    }
+}
+
+/* Dark scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--login-bg-darker);
+}
+
+::-webkit-scrollbar-thumb {
+    background: linear-gradient(135deg, var(--login-primary), var(--login-secondary));
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--login-primary-dark);
+}
+</style>
+
+<script>
+function togglePassword() {
+    const passwordInput = document.getElementById('password');
+    const toggleIcon = document.getElementById('passwordToggleIcon');
+    const toggleBtn = document.querySelector('.password-toggle');
+    
+    if (passwordInput.type === 'password') {
+        passwordInput.type = 'text';
+        toggleIcon.className = 'bi bi-eye-slash';
+        toggleBtn.setAttribute('aria-pressed', 'true');
+        toggleBtn.setAttribute('aria-label', 'Hide password');
+    } else {
+        passwordInput.type = 'password';
+        toggleIcon.className = 'bi bi-eye';
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.setAttribute('aria-label', 'Show password');
+    }
+}
+
+// Enhanced form interaction effects
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('.form-control-modern');
+    const form = document.querySelector('.modern-form');
+    const submitBtn = document.getElementById('loginBtn');
+    
+    // Enhanced floating label functionality (class-based, autofill-safe)
+    inputs.forEach(input => {
+        // Initialize state on load (including prefilled values)
+        updateGroupState(input);
+        toggleHint(input);
+        
+        // Input event for real-time updates
+        input.addEventListener('input', function() {
+            updateGroupState(this);
+            clearValidationFeedback(this);
+            toggleHint(this);
+        });
+        
+        // Focus events
+        input.addEventListener('focus', function() {
+            this.parentElement.classList.add('focused');
+            this.parentElement.classList.add('active');
+            toggleHint(this);
+        });
+        
+        input.addEventListener('blur', function() {
+            this.parentElement.classList.remove('focused');
+            updateGroupState(this);
+            toggleHint(this);
+        });
+    });
+
+    // Handle browser autofill after page load
+    setTimeout(() => {
+        inputs.forEach(input => updateGroupState(input));
+    }, 200);
+    
+    function updateGroupState(input) {
+        const group = input.parentElement;
+        if (input.value && input.value.trim() !== '') {
+            group.classList.add('active');
+        } else {
+            // Keep active if focused, else remove
+            if (document.activeElement === input) {
+                group.classList.add('active');
+            } else {
+                group.classList.remove('active');
+            }
+        }
+    }
+    
+    // Form submission with loading state
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            setLoadingState(true);
+            
+            // Basic validation
+            let isValid = true;
+            inputs.forEach(input => {
+                if (!input.value.trim()) {
+                    showValidationFeedback(input, 'This field is required', 'error');
+                    isValid = false;
+                } else {
+                    // Clear any previous errors
+                    clearValidationFeedback(input);
+                }
+            });
+            
+            if (!isValid) {
+                e.preventDefault();
+                setLoadingState(false);
+                return;
+            }
+        });
+    }
+    
+    // Enhanced button ripple effect
+    if (submitBtn) {
+        submitBtn.addEventListener('click', function(e) {
+            if (!this.classList.contains('loading')) {
+                createRippleEffect(e, this);
+            }
+        });
+    }
+    
+    // Helper functions
+    
+function showValidationFeedback(input, message, type) {
+        const feedback = input.parentElement.querySelector('.input-feedback');
+        if (feedback) {
+            feedback.textContent = message;
+            feedback.className = `input-feedback show ${type}`;
+        }
+    }
+    
+    function clearValidationFeedback(input) {
+        const feedback = input.parentElement.querySelector('.input-feedback');
+        if (feedback) {
+            // Only clear styles; do not force show if there's no content
+            feedback.className = 'input-feedback';
+        }
+    }
+    
+    function toggleHint(input) {
+        const feedback = input.parentElement.querySelector('.input-feedback');
+        if (!feedback) return;
+        const hasContent = (feedback.textContent || '').trim().length > 0;
+        // If input has value, hide hint/feedback unless it's error/success
+        if (input.value.trim()) {
+            if (!feedback.classList.contains('error') && !feedback.classList.contains('success')) {
+                feedback.classList.remove('show');
+            }
+            feedback.classList.add('hint');
+            feedback.classList.remove('error', 'success');
+        } else {
+            // Only show if there is actual hint text/content
+            if (hasContent) {
+                feedback.classList.add('hint');
+                feedback.classList.add('show');
+                feedback.classList.remove('error', 'success');
+            } else {
+                feedback.classList.remove('show');
+                feedback.classList.add('hint');
+                feedback.classList.remove('error', 'success');
+            }
+        }
+    }
+    
+    function setLoadingState(loading) {
+        const btnText = submitBtn.querySelector('.btn-text');
+        const btnLoading = submitBtn.querySelector('.btn-loading');
+        const btnIcon = submitBtn.querySelector('.btn-icon');
+        
+        if (loading) {
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
+            btnLoading.style.display = 'flex';
+            btnText.style.opacity = '0';
+            btnIcon.style.opacity = '0';
+        } else {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            btnLoading.style.display = 'none';
+            btnText.style.opacity = '1';
+            btnIcon.style.opacity = '1';
+        }
+    }
+    
+    function createRippleEffect(event, button) {
+        const ripple = button.querySelector('.btn-ripple');
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = event.clientX - rect.left - size / 2;
+        const y = event.clientY - rect.top - size / 2;
+        
+        ripple.style.width = ripple.style.height = size + 'px';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.classList.add('animate');
+        
+        setTimeout(() => {
+            ripple.classList.remove('animate');
+            ripple.style.width = ripple.style.height = '0px';
+        }, 600);
+    }
+});
+</script>
+{% endblock %}

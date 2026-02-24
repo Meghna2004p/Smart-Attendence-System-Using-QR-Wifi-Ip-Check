@@ -1,0 +1,618 @@
+{% extends 'base.html' %}
+
+{% block title %}Teacher Dashboard - Smart Attendance System{% endblock %}
+{% block page_title %}Teacher Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="welcome-section slide-in">
+    <div class="welcome-header">
+        <div class="teacher-welcome">
+            <div class="avatar-container">
+                <div class="avatar teacher">
+                    <i class="bi bi-mortarboard"></i>
+                </div>
+                <div class="status-indicator online"></div>
+            </div>
+            <div class="welcome-text">
+                <h4>Welcome back, <span class="text-custom-secondary">Professor {{ user.get_full_name|default:user.username }}</span></h4>
+                <p class="text-muted">Manage your courses and track student attendance efficiently</p>
+            </div>
+        </div>
+        <div class="header-actions">
+            <a href="{% url 'attendance:create_session' %}" class="btn btn-primary btn-create-session">
+                <i class="bi bi-plus-circle me-2"></i>
+                Create Session
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Dashboard -->
+<div class="stats-overview slide-in">
+    <div class="row g-4">
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card-modern primary">
+                <div class="stat-icon">
+                    <i class="bi bi-journal-bookmark"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ courses|length }}</div>
+                    <div class="stat-description">Active Courses</div>
+                    <div class="stat-trend positive">+{{ courses|length }} this semester</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card-modern success">
+                <div class="stat-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{% for course in courses %}{{ course.enrollment_set.count }}{% if not forloop.last %}+{% endif %}{% empty %}0{% endfor %}</div>
+                    <div class="stat-description">Total Students</div>
+                    <div class="stat-trend positive">Across all courses</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card-modern warning">
+                <div class="stat-icon">
+                    <i class="bi bi-qr-code-scan"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ recent_sessions|length }}</div>
+                    <div class="stat-description">Recent Sessions</div>
+                    <div class="stat-trend">Last 30 days</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="stat-card-modern info">
+                <div class="stat-icon">
+                    <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">85%</div>
+                    <div class="stat-description">Avg Attendance</div>
+                    <div class="stat-trend positive">+5% from last month</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Dashboard Grid -->
+<div class="dashboard-grid">
+    <div class="row g-4">
+        
+        <!-- Main Content -->
+        <div class="col-lg-12">
+            <!-- Course Management -->
+            <div class="card modern-card slide-in">
+                <div class="card-header bg-custom-primary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title"><i class="bi bi-book"></i> Your Courses</h5>
+                        <div class="header-actions">
+                            <button class="btn btn-sm btn-light" onclick="toggleCourseView()"><i class="bi bi-grid" id="view-toggle"></i></button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if courses %}
+                    <div class="courses-container" id="courses-container">
+                        <div class="courses-grid" id="courses-grid">
+                            {% for course in courses %}
+                            <div class="course-card-advanced">
+                                <div class="course-header">
+                                    <div class="course-icon-large">
+                                        <i class="bi bi-journal-text"></i>
+                                    </div>
+                                </div>
+                                <div class="course-info">
+                                    <h6 class="course-code">{{ course.code }}</h6>
+                                    <div class="course-name">{{ course.name }}</div>
+                                    <div class="course-stats">
+                                        <div class="stat-item">
+                                            <i class="bi bi-people"></i>
+                                            <span>{{ course.enrollment_set.count }} students</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="course-footer">
+                                    <a href="{% url 'attendance:create_session' %}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-qr-code"></i> Start Session
+                                    </a>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info modern-alert">
+                        <div class="alert-content">
+                            <i class="bi bi-info-circle alert-icon"></i>
+                            <span>No courses assigned yet. Contact the admin to assign courses to your account.</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Recent Sessions -->
+            <div class="card modern-card mt-4 slide-in">
+                <div class="card-header bg-custom-dark">
+                    <h5 class="card-title"><i class="bi bi-clock-history"></i> Recent Sessions</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_sessions %}
+                    <div class="sessions-list">
+                        {% for session in recent_sessions %}
+                        <div class="session-item">
+                            <div class="session-status">
+                                {% if session.status == 'active' %}
+                                    {% if session.is_active %}
+                                    <div class="status-indicator active">
+                                        <i class="bi bi-play-circle"></i>
+                                    </div>
+                                    {% else %}
+                                    <div class="status-indicator expired">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    {% endif %}
+                                {% else %}
+                                <div class="status-indicator completed">
+                                    <i class="bi bi-check-circle"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="session-details">
+                                <div class="session-header">
+                                    <h6 class="session-title">{{ session.title }}</h6>
+                                    <div class="session-date">{{ session.start_time|date:"M d, Y" }}</div>
+                                </div>
+                                <div class="session-meta">
+                                    <div class="session-course">
+                                        <i class="bi bi-book"></i> {{ session.course.code }} - {{ session.course.name }}
+                                    </div>
+                                    <div class="session-time">
+                                        <i class="bi bi-clock"></i> {{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}
+                                    </div>
+                                </div>
+                                <div class="attendance-progress">
+                                    <div class="progress-info">
+                                        <span class="progress-text">{{ session.get_attendance_count }} / {{ session.get_enrolled_students_count }} students attended</span>
+                                        <span class="progress-percentage">{% widthratio session.get_attendance_count session.get_enrolled_students_count 100 %}%</span>
+                                    </div>
+                                    <div class="progress-bar-container">
+                                        <div class="progress-bar" style="width: {% widthratio session.get_attendance_count session.get_enrolled_students_count 100 %}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="session-actions">
+                                <a href="{% url 'attendance:export_session_pdf' session.id %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-file-pdf"></i> PDF
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info modern-alert">
+                        <div class="alert-content">
+                            <i class="bi bi-info-circle alert-icon"></i>
+                            <span>No sessions created yet. <a href="{% url 'attendance:create_session' %}">Create your first session</a> to start tracking attendance.</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Teacher Dashboard Specific Styles */
+.teacher-welcome {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.avatar.teacher {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+}
+
+.btn-create-session {
+    box-shadow: var(--shadow-lg);
+    transition: all var(--transition-fast);
+}
+
+.btn-create-session:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-xl);
+}
+
+/* Enhanced Stat Cards */
+.stat-card-modern {
+    display: flex;
+    align-items: flex-start;
+    background: var(--white);
+    border-radius: var(--radius-xl);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-md);
+    gap: var(--space-md);
+    height: 100%;
+    transition: all var(--transition-normal);
+    border: 1px solid var(--gray-200);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card-modern:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-xl);
+}
+
+.stat-card-modern::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+}
+
+.stat-card-modern.primary::before {
+    background: var(--bg-gradient);
+}
+
+.stat-card-modern.success::before {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+}
+
+.stat-card-modern.warning::before {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.stat-card-modern.info::before {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-light) 100%);
+}
+
+.stat-card-modern .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--white);
+    flex-shrink: 0;
+}
+
+.stat-card-modern.primary .stat-icon {
+    background: var(--bg-gradient);
+}
+
+.stat-card-modern.success .stat-icon {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+}
+
+.stat-card-modern.warning .stat-icon {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.stat-card-modern.info .stat-icon {
+    background: linear-gradient(135deg, var(--info) 0%, var(--info-light) 100%);
+}
+
+.stat-trend {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    margin-top: var(--space-xs);
+}
+
+.stat-trend.positive {
+    color: var(--success);
+}
+
+/* Tips List */
+.tips-list {
+    display: grid;
+    gap: var(--space-md);
+}
+
+.tip-item {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: flex-start;
+}
+
+.tip-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.tip-content {
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+/* Advanced Course Cards */
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-lg);
+}
+
+.course-card-advanced {
+    background: var(--white);
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: all var(--transition-normal);
+    display: flex;
+    flex-direction: column;
+}
+
+.course-card-advanced:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--secondary);
+}
+
+.course-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md);
+    background: var(--gray-50);
+}
+
+.course-icon-large {
+    width: 48px;
+    height: 48px;
+    background: var(--bg-gradient);
+    color: var(--white);
+    border-radius: var(--radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+.course-info {
+    padding: var(--space-md);
+    flex: 1;
+}
+
+.course-stats {
+    margin-top: var(--space-sm);
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.course-footer {
+    padding: var(--space-md);
+    border-top: 1px solid var(--gray-200);
+    background: var(--gray-50);
+}
+
+/* Session Items */
+.sessions-list {
+    display: grid;
+    gap: var(--space-lg);
+}
+
+.session-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    background: var(--gray-50);
+    border-radius: var(--radius-lg);
+    padding: var(--space-md);
+    transition: all var(--transition-fast);
+}
+
+.session-item:hover {
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+}
+
+.session-status {
+    flex-shrink: 0;
+}
+
+.status-indicator {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    color: var(--white);
+}
+
+.status-indicator.active {
+    background: linear-gradient(135deg, var(--success) 0%, var(--success-light) 100%);
+    animation: pulse 2s infinite;
+}
+
+.status-indicator.expired {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning-light) 100%);
+}
+
+.status-indicator.completed {
+    background: var(--gray-500);
+}
+
+.session-details {
+    flex: 1;
+}
+
+.session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--space-xs);
+}
+
+.session-title {
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: 0;
+}
+
+.session-date {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+.session-meta {
+    display: flex;
+    gap: var(--space-md);
+    font-size: 0.75rem;
+    color: var(--gray-600);
+    margin-bottom: var(--space-sm);
+}
+
+.session-course,
+.session-time {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.attendance-progress {
+    margin-top: var(--space-sm);
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.75rem;
+    margin-bottom: var(--space-xs);
+}
+
+.progress-text {
+    color: var(--gray-600);
+}
+
+.progress-percentage {
+    font-weight: var(--font-weight-semibold);
+    color: var(--secondary);
+}
+
+.progress-bar-container {
+    height: 6px;
+    background: var(--gray-200);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+}
+
+.progress-bar {
+    height: 100%;
+    background: var(--bg-gradient-secondary);
+    border-radius: var(--radius-full);
+    transition: width var(--transition-slow);
+}
+
+.session-actions {
+    display: flex;
+    gap: var(--space-xs);
+    flex-shrink: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    .courses-grid {
+        grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    }
+    
+    .session-meta {
+        flex-direction: column;
+        gap: var(--space-xs);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .welcome-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+    
+    .courses-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .session-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-md);
+    }
+    
+    .session-actions {
+        align-self: stretch;
+        justify-content: space-between;
+    }
+}
+</style>
+
+<script>
+// Course view toggle functionality
+function toggleCourseView() {
+    const grid = document.getElementById('courses-grid');
+    const toggle = document.getElementById('view-toggle');
+    
+    if (grid.classList.contains('list-view')) {
+        grid.classList.remove('list-view');
+        toggle.className = 'bi bi-grid';
+    } else {
+        grid.classList.add('list-view');
+        toggle.className = 'bi bi-list';
+    }
+}
+
+// Add list view styles dynamically
+document.addEventListener('DOMContentLoaded', function() {
+    const style = document.createElement('style');
+    style.textContent = `
+        .courses-grid.list-view {
+            display: block;
+        }
+        
+        .courses-grid.list-view .course-card-advanced {
+            flex-direction: row;
+            align-items: center;
+            margin-bottom: var(--space-md);
+        }
+        
+        .courses-grid.list-view .course-header {
+            flex-direction: column;
+            background: transparent;
+            padding: var(--space-md) var(--space-md) var(--space-md) 0;
+        }
+        
+        .courses-grid.list-view .course-info {
+            flex: 1;
+            padding: var(--space-md) 0;
+        }
+        
+        .courses-grid.list-view .course-footer {
+            background: transparent;
+            border-top: none;
+            padding: var(--space-md) 0 var(--space-md) var(--space-md);
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

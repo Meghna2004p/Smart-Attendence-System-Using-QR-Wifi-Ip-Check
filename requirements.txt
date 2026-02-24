@@ -1,0 +1,27 @@
+# Core Django
+Django>=5.0,<6.0
+django-extensions
+django-debug-toolbar
+
+# Authentication & Security
+django-ratelimit
+
+# QR Code & Image Processing
+qrcode[pil]
+Pillow
+
+# PDF & Reporting
+reportlab
+
+# Database
+psycopg2-binary  # PostgreSQL (optional)
+
+# Development & Testing
+pytest
+pytest-django
+
+# Production
+gunicorn
+whitenoise
+dj-database-url
+python-dotenv

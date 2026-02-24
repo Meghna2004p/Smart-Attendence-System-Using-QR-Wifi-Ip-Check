@@ -1,0 +1,86 @@
+{% extends "admin/base_site.html" %}
+{% load admin_urls static %}
+
+{% block title %}User Statistics - {{ site_title|default:"Django site admin" }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">Home</a>
+    &rsaquo; <a href="{% url 'admin:accounts_user_changelist' %}">Users</a>
+    &rsaquo; Statistics
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="module aligned">
+    <h2>User Statistics Dashboard</h2>
+    
+    <div class="results">
+        <table>
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Count</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Total Users</strong></td>
+                    <td>{{ total_users }}</td>
+                </tr>
+                <tr>
+                    <td>Active Users</td>
+                    <td>{{ active_users }}</td>
+                </tr>
+                <tr>
+                    <td>Inactive Users</td>
+                    <td>{{ total_users|add:"-"|add:active_users }}</td>
+                </tr>
+                <tr class="row2">
+                    <td><strong>Administrators</strong></td>
+                    <td>{{ admins }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Teachers</strong></td>
+                    <td>{{ teachers }}</td>
+                </tr>
+                <tr class="row2">
+                    <td><strong>Students</strong></td>
+                    <td>{{ students }}</td>
+                </tr>
+                <tr>
+                    <td>Students with Student ID</td>
+                    <td>{{ users_with_student_id }}</td>
+                </tr>
+                <tr class="row2">
+                    <td>Students without Student ID</td>
+                    <td>{{ students|add:"-"|add:users_with_student_id }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    
+    <div class="submit-row">
+        <a href="{% url 'admin:accounts_user_changelist' %}" class="default">Back to User List</a>
+    </div>
+</div>
+
+<style>
+.module.aligned table {
+    width: 100%;
+    margin-bottom: 20px;
+}
+.module.aligned th, .module.aligned td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+.module.aligned th {
+    background-color: #f8f8f8;
+    font-weight: bold;
+}
+.module.aligned tr.row2 td {
+    background-color: #f9f9f9;
+}
+</style>
+{% endblock %}

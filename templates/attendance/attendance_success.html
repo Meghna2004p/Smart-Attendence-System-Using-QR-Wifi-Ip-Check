@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attendance Marked Successfully{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-success slide-in">
+                <div class="card-header bg-success text-white">
+                    <h4 class="card-title mb-0">✅ Success!</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-check-circle display-1 text-success mb-3"></i>
+                        <h5 class="text-success">{{ message }}</h5>
+                    </div>
+                    
+                    {% if session %}
+                    <div class="session-summary mb-4 p-3 bg-light rounded">
+                        <h6><strong>Session Details:</strong></h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><strong>Course:</strong> {{ session.course.name }}</li>
+                            <li><strong>Session:</strong> {{ session.title }}</li>
+                            {% if attendance_record %}
+                            <li><strong>Marked at:</strong> {{ attendance_record.marked_at|date:"M j, Y g:i A" }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    {% if student %}
+                    <div class="student-info mb-4 p-3 bg-primary bg-opacity-10 rounded">
+                        <h6><strong>Student:</strong></h6>
+                        <p class="mb-0">{{ student.get_full_name|default:student.username }}</p>
+                        <small class="text-muted">{{ student.username }}</small>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'attendance:student_dashboard' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-speedometer2"></i> Go to Dashboard
+                        </a>
+                        <button onclick="window.close()" class="btn btn-outline-secondary">
+                            <i class="bi bi-x-lg"></i> Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-close after 10 seconds for better UX
+setTimeout(function() {
+    document.getElementById('autoCloseMessage').style.display = 'block';
+}, 8000);
+</script>
+
+<div id="autoCloseMessage" style="display: none;" class="alert alert-info mt-3">
+    <small>This page will close automatically in a few seconds...</small>
+</div>
+{% endblock %}

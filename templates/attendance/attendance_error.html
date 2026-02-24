@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Attendance Error{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger slide-in">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="card-title mb-0">❌ Error</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-4">
+                        <i class="bi bi-exclamation-triangle display-1 text-danger mb-3"></i>
+                        <h5 class="text-danger">{{ error }}</h5>
+                    </div>
+                    
+                    {% if session %}
+                    <div class="session-info mb-4 p-3 bg-light rounded">
+                        <h6><strong>Session Details:</strong></h6>
+                        <ul class="list-unstyled mb-0">
+                            <li><strong>Course:</strong> {{ session.course.name }}</li>
+                            <li><strong>Session:</strong> {{ session.title }}</li>
+                            <li><strong>Teacher:</strong> {{ session.teacher.get_full_name|default:session.teacher.username }}</li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="suggestions mb-4 p-3 bg-info bg-opacity-10 rounded">
+                        <h6><strong>What you can do:</strong></h6>
+                        <ul class="list-unstyled mb-0">
+                            <li>📱 Make sure you're logged in as a student</li>
+                            <li>🔐 Check if you're enrolled in this course</li>
+                            <li>⏰ Ensure the QR code hasn't expired</li>
+                            <li>👨‍🏫 Ask your teacher for a new QR code</li>
+                            <li>📶 Make sure you're connected to campus WiFi</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </a>
+                        <a href="{% url 'attendance:student_dashboard' %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-speedometer2"></i> Go to Dashboard
+                        </a>
+                        <button onclick="window.history.back()" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> Go Back
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
